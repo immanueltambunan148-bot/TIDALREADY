@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TIDALREADY Pemetaan Risiko Banjir Rob Kecamatan Sayung Demak</title>
+
+  <!-- Google Fonts: IBM Plex Sans & IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        borderRadius: {
+          none: '0px',
+          DEFAULT: '0px',
+          sm: '0px',
+          md: '0px',
+          lg: '0px',
+          xl: '0px',
+          full: '0px'
+        },
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            cobalt: {
+              DEFAULT: '#0B3D91',
+              dark: '#082B68',
+            },
+            signal: {
+              DEFAULT: '#C8102E',
+              dark: '#9B0C23',
+            },
+            warn: {
+              DEFAULT: '#B45309',
+            },
+            paper: {
+              DEFAULT: '#FFFFFF',
+              alt: '#F2F2F2',
+            },
+            ink: {
+              DEFAULT: '#0A0A0A',
+              sub: '#404040',
+              rule: '#D4D4D4',
+            },
+            bench: {
+              bg: '#0A0A0A',
+              card: '#141414',
+              rule: '#333333',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Leaflet.js 1.9.4 -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Chart.js 4.4.3 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <style>
+    *, *::before, *::after {
+      border-radius: 0px !important;
+      box-shadow: none !important;
+    }
+
+    html, body {
+      overflow-x: hidden;
+      background-color: #FFFFFF;
+      color: #0A0A0A;
+      font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Flat institutional range sliders */
+    input[type="range"].swiss-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      background: #333333;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].swiss-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 22px;
+      background: #FFFFFF;
+      border: 2px solid #0B3D91;
+      cursor: pointer;
+    }
+    input[type="range"].swiss-slider::-moz-range-thumb {
+      width: 14px;
+      height: 22px;
+      background: #FFFFFF;
+      border: 2px solid #0B3D91;
+      cursor: pointer;
+    }
+
+    /* Leaflet flat styling */
+    .leaflet-container {
+      background: #E5E5E5;
+      font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    }
+    .leaflet-popup-content-wrapper {
+      background: #FFFFFF;
+      color: #0A0A0A;
+      border: 2px solid #0A0A0A;
+      padding: 0;
+    }
+    .leaflet-popup-content {
+      margin: 12px;
+    }
+    .leaflet-popup-tip {
+      background: #0A0A0A;
+    }
+    .map-label-box {
+      background: #0A0A0A;
+      color: #FFFFFF;
+      border: 1px solid #FFFFFF;
+      padding: 2px 5px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      white-space: nowrap;
+      letter-spacing: 0.04em;
+    }
+
+    /* Print CSS specifically for Preparedness Handbook */
+    @media print {
+      header,
+      #ringkasan,
+      #bukti,
+      #simulator,
+      #keterpaparan,
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+      }
+      #kesiapsiagaan {
+        display: block !important;
+        padding: 0 !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-paper text-ink antialiased selection:bg-cobalt selection:text-white">
+
+  <!-- Print Only Header -->
+  <div class="print-only hidden border-b-2 border-ink pb-4 mb-6">
+    <div class="font-mono text-xs uppercase font-bold tracking-widest text-ink-sub">TIDALREADY Kecamatan Sayung Kabupaten Demak Jawa Tengah</div>
+    <h1 class="text-2xl font-bold mt-1">Buku Panduan Kesiapsiagaan Banjir Rob Digital</h1>
+  </div>
+
+  <!-- ============================================================
+       NAVBAR STICKY POLOS (TANPA LOGO / IKON / TITIK)
+       ============================================================ -->
+  <header class="sticky top-0 z-50 bg-paper border-b-2 border-ink">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
+      <a href="#ringkasan" class="text-lg font-bold tracking-[0.12em] text-ink uppercase">TIDALREADY</a>
+
+      <nav aria-label="Navigasi Utama" class="hidden md:flex items-center gap-6">
+        <a href="#ringkasan" class="text-xs font-semibold uppercase tracking-wider text-ink-sub hover:text-cobalt transition">Ringkasan</a>
+        <a href="#bukti" class="text-xs font-semibold uppercase tracking-wider text-ink-sub hover:text-cobalt transition">Bukti</a>
+        <a href="#simulator" class="text-xs font-semibold uppercase tracking-wider text-ink-sub hover:text-cobalt transition">Simulator</a>
+        <a href="#keterpaparan" class="text-xs font-semibold uppercase tracking-wider text-ink-sub hover:text-cobalt transition">Keterpaparan</a>
+        <a href="#kesiapsiagaan" class="text-xs font-semibold uppercase tracking-wider text-ink-sub hover:text-cobalt transition">Kesiapsiagaan</a>
+      </nav>
+
+      <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="md:hidden px-3 py-1.5 border-2 border-ink bg-paper text-xs font-mono font-bold uppercase tracking-wider text-ink">Menu</button>
+    </div>
+
+    <div id="mobile-menu" class="hidden md:hidden border-t border-ink bg-paper-alt">
+      <div class="px-4 py-3 flex flex-col gap-2 font-sans text-xs font-semibold uppercase tracking-wider">
+        <a href="#ringkasan" onclick="closeMobileMenu()" class="py-2 border-b border-ink-rule text-ink">Ringkasan</a>
+        <a href="#bukti" onclick="closeMobileMenu()" class="py-2 border-b border-ink-rule text-ink">Bukti</a>
+        <a href="#simulator" onclick="closeMobileMenu()" class="py-2 border-b border-ink-rule text-ink">Simulator</a>
+        <a href="#keterpaparan" onclick="closeMobileMenu()" class="py-2 border-b border-ink-rule text-ink">Keterpaparan</a>
+        <a href="#kesiapsiagaan" onclick="closeMobileMenu()" class="py-2 text-ink">Kesiapsiagaan</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ============================================================
+         SECTION 1: RINGKASAN, HERO & KPI LEDGER (#FFFFFF)
+         ============================================================ -->
+    <section id="ringkasan" class="bg-paper border-b border-ink">
+      <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14 space-y-10">
+
+        <!-- Hero 2 Columns Asymmetric -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          <div class="lg:col-span-7 space-y-5">
+            <div class="inline-block bg-ink text-white px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider">
+              Kecamatan Sayung Kabupaten Demak Jawa Tengah
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-bold leading-[1.08] tracking-tight text-ink">
+              Pemetaan Risiko Banjir Rob dan Kesiapsiagaan Pesisir
+            </h1>
+
+            <p class="text-[15px] sm:text-base text-ink-sub leading-relaxed max-w-2xl">
+              Banjir rob di kawasan pesisir Kecamatan Sayung terjadi akibat masuknya air laut ke daratan saat muka air laut meningkat, diperparah oleh laju penurunan muka tanah dan kondisi topografi pesisir rendah. Genangan berdampak langsung pada permukiman, jaringan jalan, tambak, serta fasilitas umum dengan perhatian khusus pada Desa Sriwulan karena riwayat kejadian rob besar.
+            </p>
+
+            <div class="flex flex-wrap gap-3 pt-2">
+              <a href="#simulator" class="px-5 py-3 bg-cobalt hover:bg-cobalt-dark text-white font-mono text-xs font-bold uppercase tracking-wider transition">
+                Buka Simulator Rob
+              </a>
+              <a href="#kesiapsiagaan" class="px-5 py-3 bg-paper border-2 border-ink hover:bg-paper-alt text-ink font-mono text-xs font-bold uppercase tracking-wider transition">
+                Panduan Kesiapsiagaan
+              </a>
+            </div>
+          </div>
+
+          <!-- Right Engineering SVG Diagram -->
+          <div class="lg:col-span-5 border-2 border-ink bg-paper p-4">
+            <div class="flex items-center justify-between border-b border-ink pb-2 mb-3 font-mono text-[10px] font-bold uppercase tracking-wider text-ink">
+              <span>Skema Elevasi Pasang Pesisir</span>
+              <span class="text-signal tabular">Puncak 56,7 cm</span>
+            </div>
+
+            <svg viewBox="0 0 460 250" class="w-full h-auto block" role="img" aria-label="Skema elevasi pasang surut Maret 2023 terhadap daratan rendah Kecamatan Sayung">
+              <!-- Engineering Grid -->
+              <g stroke="#D4D4D4" stroke-width="1">
+                <line x1="0" y1="50" x2="460" y2="50" />
+                <line x1="0" y1="100" x2="460" y2="100" />
+                <line x1="0" y1="150" x2="460" y2="150" />
+                <line x1="0" y1="200" x2="460" y2="200" />
+                <line x1="115" y1="0" x2="115" y2="250" />
+                <line x1="230" y1="0" x2="230" y2="250" />
+                <line x1="345" y1="0" x2="345" y2="250" />
+              </g>
+
+              <!-- Sea Water Solid Cobalt -->
+              <rect x="0" y="108" width="128" height="142" fill="#0B3D91" />
+              <!-- Inland Flood Water -->
+              <rect x="148" y="128" width="180" height="62" fill="#1D4ED8" fill-opacity="0.72" />
+
+              <!-- Critical Dike Threshold Red Line -->
+              <line x1="0" y1="108" x2="460" y2="108" stroke="#C8102E" stroke-width="2" />
+              <rect x="275" y="84" width="178" height="20" fill="#C8102E" />
+              <text x="283" y="98" fill="#FFFFFF" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700">MUKA AIR MARET 2023 56,7 CM</text>
+
+              <!-- Land & Dike Cross Section -->
+              <polygon points="0,205 110,185 128,100 148,100 162,186 300,186 340,148 460,136 460,250 0,250" fill="#0A0A0A" />
+
+              <!-- Technical Labels -->
+              <text x="14" y="132" fill="#FFFFFF" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700">LAUT JAWA</text>
+              <text x="108" y="76" fill="#0A0A0A" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="700">TANGGUL</text>
+              <line x1="138" y1="81" x2="138" y2="100" stroke="#0A0A0A" stroke-width="1.5" />
+              <text x="172" y="218" fill="#FFFFFF" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700">ZONA RENDAH SRIWULAN</text>
+              <text x="348" y="168" fill="#FFFFFF" font-family="IBM Plex Mono, monospace" font-size="9" font-weight="700">PANTURA</text>
+
+              <!-- Subsidence Vector -->
+              <line x1="230" y1="146" x2="230" y2="176" stroke="#FFFFFF" stroke-width="2" />
+              <polygon points="224,174 236,174 230,184" fill="#FFFFFF" />
+              <text x="178" y="160" fill="#FFFFFF" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="700">7 HINGGA 21 CM</text>
+            </svg>
+
+            <div class="mt-3 pt-2 border-t border-ink-rule flex justify-between font-mono text-[10px] text-ink-sub uppercase tabular">
+              <span>Utara Laut Jawa</span>
+              <span>Selatan Daratan Tinggi</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI Ledger 4 Columns -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-ink divide-y sm:divide-y-0 sm:divide-x divide-ink bg-paper">
+          <div class="p-5">
+            <div class="font-mono text-2xl sm:text-3xl font-bold text-ink tabular">1.266,52 ha</div>
+            <div class="text-sm font-semibold text-ink mt-1.5">Luas Genangan Maret 2023</div>
+            <div class="font-mono text-[11px] text-ink-sub mt-1">Khairullah dkk 2024</div>
+          </div>
+
+          <div class="p-5">
+            <div class="font-mono text-2xl sm:text-3xl font-bold text-cobalt tabular">56,7 cm</div>
+            <div class="text-sm font-semibold text-ink mt-1.5">Estimasi Tinggi Rob</div>
+            <div class="font-mono text-[11px] text-ink-sub mt-1">Puncak Kajian Maret 2023</div>
+          </div>
+
+          <div class="p-5">
+            <div class="font-mono text-2xl sm:text-3xl font-bold text-ink tabular">7 hingga 21 cm</div>
+            <div class="text-sm font-semibold text-ink mt-1.5">Penurunan Muka Tanah per Tahun</div>
+            <div class="font-mono text-[11px] text-ink-sub mt-1">Periode 2021 sampai 2023</div>
+          </div>
+
+          <div class="p-5">
+            <div class="font-mono text-2xl sm:text-3xl font-bold text-signal tabular">11.284 jiwa</div>
+            <div class="text-sm font-semibold text-ink mt-1.5">Warga Terdampak 31 Mei 2023</div>
+            <div class="font-mono text-[11px] text-ink-sub mt-1">2.812 KK di tiga desa</div>
+          </div>
+        </div>
+
+        <!-- Alur Kerja, Sumber Data & 5 Luaran -->
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-ink pb-2">
+            <h2 class="text-lg font-bold uppercase tracking-wide text-ink">Alur Kerja dan Sumber Data</h2>
+            <span class="font-mono text-[11px] text-ink-sub uppercase">Lima Tahap Pelaksanaan Proyek</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-5 border border-ink divide-y md:divide-y-0 md:divide-x divide-ink bg-paper">
+            <div class="p-4 space-y-2">
+              <div class="font-mono text-xs font-bold bg-ink text-white inline-block px-2 py-0.5">01</div>
+              <div class="text-sm font-bold text-ink">Pengumpulan Data</div>
+              <p class="text-xs text-ink-sub leading-relaxed">Elevasi daratan, pasang surut, citra satelit, penggunaan lahan, dan arsip kejadian rob.</p>
+              <div class="pt-2 border-t border-ink-rule font-mono text-[10px] text-cobalt font-semibold uppercase">Luaran: Interactive Website</div>
+            </div>
+            <div class="p-4 space-y-2">
+              <div class="font-mono text-xs font-bold bg-ink text-white inline-block px-2 py-0.5">02</div>
+              <div class="text-sm font-bold text-ink">Pengolahan Elevasi GIS</div>
+              <p class="text-xs text-ink-sub leading-relaxed">Identifikasi kawasan pesisir rendah Kecamatan Sayung menggunakan data elevasi.</p>
+              <div class="pt-2 border-t border-ink-rule font-mono text-[10px] text-cobalt font-semibold uppercase">Luaran: Coastal Flood Risk Map</div>
+            </div>
+            <div class="p-4 space-y-2">
+              <div class="font-mono text-xs font-bold bg-ink text-white inline-block px-2 py-0.5">03</div>
+              <div class="text-sm font-bold text-ink">Simulasi Skenario</div>
+              <p class="text-xs text-ink-sub leading-relaxed">Pemodelan sederhana potensi genangan berdasarkan skenario ketinggian muka air laut.</p>
+              <div class="pt-2 border-t border-ink-rule font-mono text-[10px] text-cobalt font-semibold uppercase">Luaran: Flood Scenario Simulator</div>
+            </div>
+            <div class="p-4 space-y-2">
+              <div class="font-mono text-xs font-bold bg-ink text-white inline-block px-2 py-0.5">04</div>
+              <div class="text-sm font-bold text-ink">Analisis Keterpaparan</div>
+              <p class="text-xs text-ink-sub leading-relaxed">Identifikasi permukiman, fasilitas umum, dan jaringan jalan berpotensi terdampak.</p>
+              <div class="pt-2 border-t border-ink-rule font-mono text-[10px] text-cobalt font-semibold uppercase">Luaran: Infrastructure Exposure Map</div>
+            </div>
+            <div class="p-4 space-y-2 bg-paper-alt">
+              <div class="font-mono text-xs font-bold bg-cobalt text-white inline-block px-2 py-0.5">05</div>
+              <div class="text-sm font-bold text-ink">Integrasi Platform Web</div>
+              <p class="text-xs text-ink-sub leading-relaxed">Integrasi hasil pengolahan ke website interaktif dan panduan kesiapsiagaan digital.</p>
+              <div class="pt-2 border-t border-ink-rule font-mono text-[10px] text-cobalt font-semibold uppercase">Luaran: Digital Preparedness Handbook</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 border border-ink divide-y sm:divide-y-0 sm:divide-x divide-ink bg-paper-alt text-xs">
+            <div class="p-3.5"><div class="font-mono font-bold text-ink">DEMNAS BIG</div><div class="text-ink-sub mt-0.5">Data elevasi daratan</div></div>
+            <div class="p-3.5"><div class="font-mono font-bold text-ink">Sentinel 1 dan Sentinel 2</div><div class="text-ink-sub mt-0.5">Informasi genangan dan tutupan lahan</div></div>
+            <div class="p-3.5"><div class="font-mono font-bold text-ink">BIG dan Pushidrosal</div><div class="text-ink-sub mt-0.5">Data pasang surut tersedia</div></div>
+            <div class="p-3.5"><div class="font-mono font-bold text-ink">BNPB dan BPBD</div><div class="text-ink-sub mt-0.5">Riwayat resmi kejadian rob</div></div>
+            <div class="p-3.5"><div class="font-mono font-bold text-ink">OpenStreetMap</div><div class="text-ink-sub mt-0.5">Jaringan jalan dan fasilitas umum</div></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 2: BUKTI EMPIRIS & GARIS WAKTU (#F2F2F2)
+         ============================================================ -->
+    <section id="bukti" class="bg-paper-alt border-b border-ink py-12 lg:py-16">
+      <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div class="border-b-2 border-ink pb-3">
+          <div class="font-mono text-[11px] font-bold uppercase tracking-widest text-cobalt mb-1">Bukti Empiris dan Riwayat Kejadian</div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-ink">Dokumentasi Resmi Banjir Rob Kecamatan Sayung</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <!-- Interactive Timeline Tabs -->
+          <div class="lg:col-span-6 space-y-4">
+            <div class="grid grid-cols-3 border border-ink divide-x divide-ink bg-paper">
+              <button onclick="selectEvidenceTab(0)" data-ev="0" class="ev-tab py-3 px-2 font-mono text-xs font-bold uppercase bg-cobalt text-white transition">23 Mei 2022</button>
+              <button onclick="selectEvidenceTab(1)" data-ev="1" class="ev-tab py-3 px-2 font-mono text-xs font-bold uppercase bg-paper text-ink hover:bg-paper-alt transition">Maret 2023</button>
+              <button onclick="selectEvidenceTab(2)" data-ev="2" class="ev-tab py-3 px-2 font-mono text-xs font-bold uppercase bg-paper text-ink hover:bg-paper-alt transition">31 Mei 2023</button>
+            </div>
+
+            <div class="bg-paper border border-ink p-6 min-h-[230px]">
+              <div id="ev-panel-0" class="ev-panel space-y-3">
+                <div class="inline-block bg-signal text-white font-mono text-[10px] font-bold uppercase px-2 py-0.5">Laporan BPBD</div>
+                <h3 class="text-xl font-bold text-ink">Laporan BPBD Provinsi Jawa Tengah 2022</h3>
+                <p class="text-sm font-semibold text-cobalt">Update Banjir atau Rob di Kabupaten Demak</p>
+                <p class="text-sm text-ink-sub leading-relaxed">
+                  Kejadian rob pada 23 Mei 2022 di Desa Sriwulan menggenangi permukiman di 8 RW dan 76 RT dengan perkiraan 2.700 KK atau sekitar 10.000 jiwa terdampak serta menyebabkan tanggul jebol di dua titik.
+                </p>
+              </div>
+
+              <div id="ev-panel-1" class="ev-panel hidden space-y-3">
+                <div class="inline-block bg-cobalt text-white font-mono text-[10px] font-bold uppercase px-2 py-0.5">Penelitian Ilmiah</div>
+                <h3 class="text-xl font-bold text-ink">Khairullah, Rifai, dan Indrayanti 2024</h3>
+                <p class="text-sm font-semibold text-cobalt">Studi Luasan Genangan Banjir Rob Akibat Kenaikan Muka Air Laut dan Penurunan Muka Tanah di Kecamatan Sayung, Demak</p>
+                <p class="text-sm text-ink-sub leading-relaxed">
+                  Diterbitkan di Indonesian Journal of Oceanography Universitas Diponegoro. Pada Maret 2023 tinggi genangan rob diperkirakan mencapai 56,7 cm dengan luas sekitar 1.266,52 ha serta laju penurunan muka tanah 2021 sampai 2023 sebesar 7 hingga 21 cm per tahun.
+                </p>
+              </div>
+
+              <div id="ev-panel-2" class="ev-panel hidden space-y-3">
+                <div class="inline-block bg-ink text-white font-mono text-[10px] font-bold uppercase px-2 py-0.5">Pemantauan Kemenkes</div>
+                <h3 class="text-xl font-bold text-ink">Laporan Kementerian Kesehatan 2023</h3>
+                <p class="text-sm font-semibold text-cobalt">Laporan Pemantauan tanggal 1 Juni 2023</p>
+                <p class="text-sm text-ink-sub leading-relaxed">
+                  Kejadian rob di Desa Sriwulan, Bedono, dan Timbulsloko pada 31 Mei 2023 berdampak pada sekitar 2.812 KK atau 11.284 jiwa.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Comparison Chart.js -->
+          <div class="lg:col-span-6 bg-paper border border-ink p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-ink-rule pb-3 mb-4">
+              <div class="text-sm font-bold uppercase tracking-wide text-ink">Perbandingan Dampak Terdokumentasi</div>
+              <div class="font-mono text-[10px] text-ink-sub uppercase">Satuan Jiwa dan KK</div>
+            </div>
+            <div class="h-64 w-full">
+              <canvas id="evidence-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 3: WORKBENCH PETA RISIKO & SIMULATOR (#0A0A0A)
+         ============================================================ -->
+    <section id="simulator" class="bg-bench-bg text-white border-b-2 border-ink py-12 lg:py-16">
+      <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-bench-rule pb-4">
+          <div>
+            <div class="font-mono text-[11px] font-bold uppercase tracking-widest text-blue-400 mb-1">Workbench Simulasi Konseptual</div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white">Peta Risiko dan Simulator Banjir Rob</h2>
+          </div>
+          <div class="font-mono text-[11px] bg-bench-card border border-bench-rule px-3 py-1.5 text-neutral-300 uppercase">
+            Kalibrasi Referensi 56,7 cm sama dengan 1.266,52 ha
+          </div>
+        </div>
+
+        <!-- Main Workbench Grid: Controls Left + Map Right -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+          <!-- Left Control Panel -->
+          <div class="lg:col-span-4 bg-bench-card border border-bench-rule p-5 flex flex-col justify-between gap-5">
+            <div class="space-y-5">
+
+              <!-- Preset Scenarios -->
+              <div>
+                <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-2">Preset Skenario</div>
+                <div class="grid grid-cols-2 gap-1.5 font-mono text-[11px]">
+                  <button onclick="applyPreset(0, 0)" data-preset="0" class="preset-btn py-2 px-2 border border-bench-rule bg-bench-bg text-neutral-200 hover:border-white text-left transition">Normal 0 cm</button>
+                  <button onclick="applyPreset(30, 0)" data-preset="30" class="preset-btn py-2 px-2 border border-bench-rule bg-bench-bg text-neutral-200 hover:border-white text-left transition">Pasang 30 cm</button>
+                  <button onclick="applyPreset(56.7, 0)" data-preset="56.7" class="preset-btn py-2 px-2 border border-cobalt bg-cobalt text-white font-bold text-left col-span-2 transition">Maret 2023 56,7 cm</button>
+                  <button onclick="applyPreset(90, 0)" data-preset="90" class="preset-btn py-2 px-2 border border-bench-rule bg-bench-bg text-neutral-200 hover:border-white text-left transition">Ekstrem 90 cm</button>
+                  <button onclick="applyPreset(120, 0)" data-preset="120" class="preset-btn py-2 px-2 border border-signal bg-bench-bg text-white hover:bg-signal text-left transition">Proyeksi 120 cm</button>
+                </div>
+              </div>
+
+              <!-- Flood Height Slider -->
+              <div>
+                <div class="flex justify-between items-baseline mb-2">
+                  <label for="slider-rob" class="font-mono text-[10px] font-bold uppercase tracking-wider text-neutral-300">Tinggi Genangan Rob</label>
+                  <span id="val-rob" class="font-mono text-lg font-bold text-white tabular">56,7 cm</span>
+                </div>
+                <input id="slider-rob" type="range" min="0" max="150" step="0.5" value="56.7" class="swiss-slider" oninput="onSimInput()" />
+                <div class="flex justify-between font-mono text-[10px] text-neutral-400 mt-1 tabular">
+                  <span>0 cm</span><span>0 sampai 150 cm</span><span>150 cm</span>
+                </div>
+              </div>
+
+              <!-- Subsidence Projection -->
+              <div class="border-t border-bench-rule pt-4 space-y-3">
+                <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-300">Proyeksi Penurunan Muka Tanah</div>
+                <div>
+                  <div class="flex justify-between items-baseline mb-1.5">
+                    <label for="slider-years" class="font-mono text-[10px] text-neutral-400 uppercase">Jangka Waktu</label>
+                    <span id="val-years" class="font-mono text-sm font-bold text-white tabular">0 tahun</span>
+                  </div>
+                  <input id="slider-years" type="range" min="0" max="10" step="1" value="0" class="swiss-slider" oninput="onSimInput()" />
+                  <div class="flex justify-between font-mono text-[10px] text-neutral-400 mt-1 tabular">
+                    <span>0</span><span>0 sampai 10 tahun</span><span>10</span>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="font-mono text-[10px] text-neutral-400 uppercase mb-1.5">Laju Subsidensi per Tahun</div>
+                  <div class="grid grid-cols-3 gap-1.5 font-mono text-[11px]">
+                    <button onclick="setSubRate(7)" data-rate="7" class="rate-btn py-1.5 border border-bench-rule bg-bench-bg text-neutral-300">7 cm</button>
+                    <button onclick="setSubRate(14)" data-rate="14" class="rate-btn py-1.5 border border-cobalt bg-cobalt text-white font-bold">14 cm</button>
+                    <button onclick="setSubRate(21)" data-rate="21" class="rate-btn py-1.5 border border-bench-rule bg-bench-bg text-neutral-300">21 cm</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Layer Toggles -->
+              <div class="border-t border-bench-rule pt-4">
+                <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-2">Lapisan Peta</div>
+                <div class="grid grid-cols-1 gap-1.5 text-xs">
+                  <label class="flex items-center gap-2 cursor-pointer text-neutral-200"><input type="checkbox" checked onchange="toggleLayer('flood', this.checked)" class="accent-cobalt" /> Zona Genangan</label>
+                  <label class="flex items-center gap-2 cursor-pointer text-neutral-200"><input type="checkbox" checked onchange="toggleLayer('villages', this.checked)" class="accent-cobalt" /> Batas Desa</label>
+                  <label class="flex items-center gap-2 cursor-pointer text-neutral-200"><input type="checkbox" checked onchange="toggleLayer('roads', this.checked)" class="accent-cobalt" /> Jaringan Jalan</label>
+                  <label class="flex items-center gap-2 cursor-pointer text-neutral-200"><input type="checkbox" checked onchange="toggleLayer('facilities', this.checked)" class="accent-cobalt" /> Fasilitas Umum</label>
+                  <label class="flex items-center gap-2 cursor-pointer text-neutral-200"><input type="checkbox" checked onchange="toggleLayer('dikes', this.checked)" class="accent-signal" /> Titik Tanggul Jebol</label>
+                </div>
+              </div>
+
+              <!-- Map Mode Switch -->
+              <div class="border-t border-bench-rule pt-4">
+                <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-2">Mode Peta</div>
+                <div class="grid grid-cols-2 border border-bench-rule font-mono text-[11px]">
+                  <button onclick="setMapMode('leaflet')" id="mode-leaflet-btn" class="py-2 bg-cobalt text-white font-bold uppercase">Peta Dasar</button>
+                  <button onclick="setMapMode('schematic')" id="mode-schematic-btn" class="py-2 bg-bench-bg text-neutral-300 uppercase">Skematik Offline</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Metrics Summary -->
+            <div class="border-t border-bench-rule pt-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[10px] uppercase text-neutral-400">Status Risiko</span>
+                <span id="sim-status-box" class="px-2.5 py-1 bg-cobalt text-white font-mono text-[10px] font-bold uppercase tracking-wider">SIAGA</span>
+              </div>
+
+              <div class="grid grid-cols-2 border border-bench-rule divide-x divide-bench-rule bg-bench-bg">
+                <div class="p-3">
+                  <div class="font-mono text-[9px] uppercase text-neutral-400">Tinggi Efektif</div>
+                  <div id="metric-eff" class="font-mono text-lg font-bold text-white mt-0.5 tabular">56,7 cm</div>
+                </div>
+                <div class="p-3">
+                  <div class="font-mono text-[9px] uppercase text-neutral-400">Luas Genangan</div>
+                  <div id="metric-area" class="font-mono text-lg font-bold text-blue-400 mt-0.5 tabular">1.266,52 ha</div>
+                </div>
+              </div>
+
+              <div class="flex justify-between items-center font-mono text-xs bg-bench-bg border border-bench-rule px-3 py-2">
+                <span class="text-neutral-400 uppercase text-[10px]">Objek Terdampak</span>
+                <span id="metric-affected" class="font-bold text-white tabular">0 dari 16 titik</span>
+              </div>
+
+              <p class="text-[11px] text-neutral-400 leading-relaxed">
+                Hasil simulasi merupakan indikasi potensi genangan konseptual berbasis data sekunder bukan prediksi real time.
+              </p>
+            </div>
+          </div>
+
+          <!-- Right Main Map Canvas -->
+          <div class="lg:col-span-8 bg-bench-card border border-bench-rule flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-bench-rule font-mono text-[10px] uppercase tracking-wider text-neutral-300">
+              <span id="map-mode-label">Kanvas Peta Risiko Kecamatan Sayung</span>
+              <span id="map-coord" class="tabular text-neutral-400">6.9250 LS 110.5020 BT</span>
+            </div>
+
+            <div class="relative flex-1 min-h-[460px] lg:min-h-[560px]">
+              <!-- Leaflet Container -->
+              <div id="leaflet-map" class="w-full h-full min-h-[460px] lg:min-h-[560px] z-10"></div>
+
+              <!-- Offline Schematic SVG Map Container -->
+              <div id="schematic-map-wrap" class="hidden absolute inset-0 bg-[#0E0E0E] z-20 flex items-center justify-center p-2">
+                <svg id="schematic-svg" viewBox="0 0 800 520" class="w-full h-full" role="img" aria-label="Peta skematik offline Kecamatan Sayung Demak"></svg>
+              </div>
+            </div>
+
+            <!-- Legend Bar -->
+            <div class="px-4 py-3 border-t border-bench-rule bg-bench-bg flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] uppercase text-neutral-300">
+              <span class="font-bold text-white">Legenda Kedalaman:</span>
+              <div class="flex flex-wrap gap-4 tabular">
+                <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 inline-block bg-[#3B82F6]"></span>Rendah 10 sampai 30 cm</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 inline-block bg-[#1D4ED8]"></span>Sedang 31 sampai 60 cm</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 inline-block bg-[#0B3D91]"></span>Tinggi 61 sampai 100 cm</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 inline-block bg-[#C8102E]"></span>Kritis di atas 100 cm</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Analytics Row: Cross Section + Sensitivity Curve -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Coastal Cross Section SVG -->
+          <div class="bg-bench-card border border-bench-rule p-5">
+            <div class="flex items-center justify-between border-b border-bench-rule pb-2.5 mb-4">
+              <div class="text-sm font-bold uppercase tracking-wide text-white">Penampang Melintang Pesisir</div>
+              <span id="cs-status-tag" class="font-mono text-[10px] font-bold uppercase px-2 py-0.5 bg-cobalt text-white">Batas Tanggul 56,7 cm</span>
+            </div>
+
+            <svg id="cs-svg" viewBox="0 0 560 220" class="w-full h-auto block bg-[#0E0E0E] border border-bench-rule" role="img" aria-label="Penampang melintang pesisir dari Laut Jawa ke Daratan Tinggi">
+              <!-- Grid -->
+              <g stroke="#222222" stroke-width="1">
+                <line x1="0" y1="55" x2="560" y2="55" />
+                <line x1="0" y1="110" x2="560" y2="110" />
+                <line x1="0" y1="165" x2="560" y2="165" />
+              </g>
+              <!-- Sea water rect -->
+              <rect id="cs-sea" x="0" y="108" width="132" height="112" fill="#0B3D91" />
+              <!-- Inland flood rect -->
+              <rect id="cs-inland" x="152" y="140" width="260" height="80" fill="#1D4ED8" fill-opacity="0.72" />
+              <!-- Water surface line -->
+              <line id="cs-line" x1="0" y1="108" x2="560" y2="108" stroke="#3B82F6" stroke-width="2" />
+              <!-- Ground Profile -->
+              <path id="cs-ground" d="M 0 182 L 114 166 L 132 108 L 152 108 L 164 168 L 245 166 L 340 162 L 380 132 L 430 132 L 470 96 L 560 88 L 560 220 L 0 220 Z" fill="#1F1F1F" stroke="#FFFFFF" stroke-width="1.5" />
+              <!-- Labels -->
+              <g font-family="IBM Plex Mono, monospace" font-size="9" font-weight="700" fill="#FFFFFF">
+                <text x="12" y="30">LAUT JAWA</text>
+                <text x="116" y="96" fill="#C8102E">TANGGUL</text>
+                <text x="172" y="192">TAMBAK</text>
+                <text x="250" y="192">SRIWULAN</text>
+                <text x="380" y="122">PANTURA</text>
+                <text x="478" y="76">DARATAN TINGGI</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Sensitivity Curve Chart.js -->
+          <div class="bg-bench-card border border-bench-rule p-5 flex flex-col">
+            <div class="flex items-center justify-between border-b border-bench-rule pb-2.5 mb-4">
+              <div class="text-sm font-bold uppercase tracking-wide text-white">Kurva Sensitivitas Luas Genangan</div>
+              <span class="font-mono text-[10px] text-neutral-400 uppercase tabular">0 sampai 150 cm</span>
+            </div>
+            <div class="flex-1 min-h-[200px]">
+              <canvas id="sensitivity-chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 4: MATRIKS KETERPAPARAN INFRASTRUKTUR (#FFFFFF)
+         ============================================================ -->
+    <section id="keterpaparan" class="bg-paper border-b border-ink py-12 lg:py-16">
+      <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b-2 border-ink pb-3">
+          <div>
+            <div class="font-mono text-[11px] font-bold uppercase tracking-widest text-cobalt mb-1">Analisis Keterpaparan Spasial</div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-ink">Matriks Keterpaparan Infrastruktur</h2>
+            <p class="text-xs sm:text-sm text-ink-sub mt-1">Seluruh 16 titik infrastruktur berikut bersifat ilustratif untuk simulasi kajian konseptual berbasis data sekunder.</p>
+          </div>
+          <button onclick="exportCSV()" class="px-5 py-2.5 bg-cobalt hover:bg-cobalt-dark text-white font-mono text-xs font-bold uppercase tracking-wider shrink-0 self-start lg:self-auto transition">
+            Ekspor CSV
+          </button>
+        </div>
+
+        <!-- Flat Filter Bar -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-ink divide-y sm:divide-y-0 sm:divide-x divide-ink bg-paper-alt">
+          <div class="p-3">
+            <label for="f-village" class="block font-mono text-[10px] font-bold uppercase text-ink-sub mb-1">Desa</label>
+            <select id="f-village" onchange="renderTable()" class="w-full px-2 py-2 text-xs bg-paper border border-ink focus:outline-none">
+              <option value="ALL">Semua Desa</option>
+              <option value="Sriwulan">Sriwulan</option>
+              <option value="Bedono">Bedono</option>
+              <option value="Timbulsloko">Timbulsloko</option>
+              <option value="Purwosari">Purwosari</option>
+              <option value="Surodadi">Surodadi</option>
+              <option value="Gemulak">Gemulak</option>
+              <option value="Sayung">Sayung</option>
+              <option value="Pantura">Pantura Semarang Demak</option>
+            </select>
+          </div>
+          <div class="p-3">
+            <label for="f-category" class="block font-mono text-[10px] font-bold uppercase text-ink-sub mb-1">Kategori</label>
+            <select id="f-category" onchange="renderTable()" class="w-full px-2 py-2 text-xs bg-paper border border-ink focus:outline-none">
+              <option value="ALL">Semua Kategori</option>
+              <option value="Permukiman">Permukiman</option>
+              <option value="Jalan">Jalan</option>
+              <option value="Fasilitas Umum">Fasilitas Umum</option>
+              <option value="Tambak">Tambak</option>
+            </select>
+          </div>
+          <div class="p-3">
+            <label for="f-status" class="block font-mono text-[10px] font-bold uppercase text-ink-sub mb-1">Status</label>
+            <select id="f-status" onchange="renderTable()" class="w-full px-2 py-2 text-xs bg-paper border border-ink focus:outline-none">
+              <option value="ALL">Semua Status</option>
+              <option value="TERDAMPAK">Terdampak</option>
+              <option value="WASPADA">Waspada</option>
+              <option value="AMAN">Aman</option>
+            </select>
+          </div>
+          <div class="p-3">
+            <label for="f-search" class="block font-mono text-[10px] font-bold uppercase text-ink-sub mb-1">Cari Nama Objek</label>
+            <input id="f-search" type="text" placeholder="Ketik nama objek" oninput="renderTable()" class="w-full px-2.5 py-2 text-xs bg-paper border border-ink focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Data Table -->
+        <div class="border border-ink overflow-x-auto bg-paper">
+          <table class="w-full text-left border-collapse text-xs sm:text-[13px]">
+            <thead class="bg-ink text-white font-mono text-[10px] uppercase tracking-wider">
+              <tr>
+                <th class="py-3 px-4 font-bold">Objek</th>
+                <th class="py-3 px-4 font-bold">Desa</th>
+                <th class="py-3 px-4 font-bold">Kategori</th>
+                <th class="py-3 px-4 font-bold text-right">Ambang Genang</th>
+                <th class="py-3 px-4 font-bold text-right">Kedalaman Saat Ini</th>
+                <th class="py-3 px-4 font-bold text-center">Status</th>
+                <th class="py-3 px-4 font-bold text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="exposure-tbody" class="divide-y divide-ink-rule"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SECTION 5: BUKU PANDUAN KESIAPSIAGAAN DIGITAL (#FFFFFF)
+         ============================================================ -->
+    <section id="kesiapsiagaan" class="bg-paper pt-12 lg:pt-16">
+      <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10 pb-12">
+
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b-2 border-ink pb-3">
+          <div>
+            <div class="font-mono text-[11px] font-bold uppercase tracking-widest text-cobalt mb-1">Panduan Masyarakat Pesisir</div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-ink">Buku Panduan Kesiapsiagaan Digital</h2>
+          </div>
+          <button onclick="window.print()" class="no-print px-5 py-2.5 bg-ink hover:bg-cobalt text-white font-mono text-xs font-bold uppercase tracking-wider transition shrink-0 self-start sm:self-auto">
+            Cetak Panduan PDF
+          </button>
+        </div>
+
+        <!-- 3 Phase Columns -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 border border-ink divide-y lg:divide-y-0 lg:divide-x divide-ink bg-paper">
+          <!-- Fase 1 -->
+          <div class="p-6 space-y-4">
+            <div class="border-b-2 border-ink pb-2">
+              <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-cobalt">Fase 1</div>
+              <h3 class="text-lg font-bold text-ink mt-0.5">Sebelum Rob</h3>
+            </div>
+            <div class="space-y-3 text-sm text-ink-sub leading-relaxed">
+              <div class="flex gap-3"><span class="font-mono font-bold text-ink shrink-0">01</span><span>Pantau jadwal pasang laut harian dan pengumuman perangkat desa secara berkala.</span></div>
+              <div class="flex gap-3"><span class="font-mono font-bold text-ink shrink-0">02</span><span>Pindahkan stopkontak, kabel, serta dokumen berharga ke posisi lebih tinggi dan kedap air.</span></div>
+              <div class="flex gap-3"><span class="font-mono font-bold text-ink shrink-0">03</span><span>Bersihkan saluran drainase di sekitar rumah agar air laut cepat surut kembali.</span></div>
+              <div class="flex gap-3"><span class="font-mono font-bold text-ink shrink-0">04</span><span>Siapkan tas siaga bencana dan sepakati titik kumpul evakuasi bersama keluarga.</span></div>
+            </div>
+          </div>
+
+          <!-- Fase 2 -->
+          <div class="p-6 space-y-4">
+            <div class="border-b-2 border-signal pb-2">
+              <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-signal">Fase 2</div>
+              <h3 class="text-lg font-bold text-ink mt-0.5">Saat Rob Terjadi</h3>
+            </div>
+            <div class="space-y-3 text-sm text-ink-sub leading-relaxed">
+              <div class="flex gap-3"><span class="font-mono font-bold text-signal shrink-0">01</span><span>Segera matikan aliran listrik utama apabila air laut mulai memasuki ruang rumah.</span></div>
+              <div class="flex gap-3"><span class="font-mono font-bold text-signal shrink-0">02</span><span>Dahulukan evakuasi lansia, anak kecil, ibu hamil, dan warga berkebutuhan khusus.</span></div>
+              <div class="flex gap-3"><span class="font-mono font-bold text-signal shrink-0">03</span><span>Hindari melintasi jalan tergenang deras karena berpotensi menutupi lubang jalan.</span></div>
+              <div class="flex gap-3"><span class="font-mono font-bold text-signal shrink-0">04</span><span>Jauhi tanggul yang retak atau meluap dan segera laporkan kondisi ke aparat desa.</span></div>
+            </div>
+          </div>
+
+          <!-- Fase 3 -->
+          <div class="p-6 space-y-4">
+            <div class="border-b-2 border-ink pb-2">
+              <div class="font-mono text-[10px] font-bold uppercase tracking-widest text-cobalt">Fase 3</div>
+              <h3 class="text-lg font-bold text-ink mt-0.5">Setelah Rob Surut</h3>
+            </div>
+            <div class="space-y-3 text-sm text-ink-sub leading-relaxed">
+              <div class="flex gap-3"><span class="font-mono font-bold text-ink shrink-0">01</span><span>Gunakan sepatu boots dan sarung tangan saat membersihkan lumpur serta sampah pesisir.</span></div>
+              <div class="flex gap-3"><span class="font-mono font-bold text-ink shrink-0">02</span><span>Pastikan instalasi listrik benar benar kering sebelum menyalakan kembali daya rumah.</span></div>
+              <div class="flex gap-3"><span class="font-mono font-bold text-ink shrink-0">03</span><span>Periksa kebersihan sumber air minum dan bilas peralatan makan dengan air bersih.</span></div>
+              <div class="flex gap-3"><span class="font-mono font-bold text-ink shrink-0">04</span><span>Laporkan kerusakan rumah, jalan, maupun tanggul kepada perangkat desa atau BPBD.</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Checklist Tas Siaga Interaktif -->
+        <div class="border-2 border-ink bg-paper p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-ink pb-3">
+            <div>
+              <h3 class="text-lg font-bold text-ink uppercase tracking-wide">Checklist Tas Siaga</h3>
+              <p class="text-xs text-ink-sub mt-0.5">Data tersimpan otomatis di perangkat Anda.</p>
+            </div>
+            <button onclick="resetChecklist()" class="no-print px-3 py-1.5 border border-ink bg-paper hover:bg-signal hover:text-white hover:border-signal font-mono text-[11px] font-bold uppercase transition">
+              Reset Checklist
+            </button>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="space-y-1.5">
+            <div class="flex justify-between font-mono text-xs font-bold tabular">
+              <span>Progres Kesiapan</span>
+              <span id="cl-pct-label" class="text-cobalt">0 persen (0 dari 7)</span>
+            </div>
+            <div class="w-full h-3 bg-[#E5E5E5] border border-ink">
+              <div id="cl-bar" class="h-full bg-cobalt transition-all duration-200" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div id="cl-list" class="divide-y divide-ink-rule border-t border-b border-ink-rule"></div>
+
+          <form onsubmit="addChecklistItem(event)" class="no-print flex flex-col sm:flex-row gap-2 pt-1">
+            <input id="cl-input" type="text" placeholder="Tulis item perlengkapan tambahan" class="flex-1 px-3 py-2.5 text-sm border border-ink bg-paper focus:outline-none focus:border-cobalt" />
+            <button type="submit" class="px-5 py-2.5 bg-cobalt hover:bg-cobalt-dark text-white font-mono text-xs font-bold uppercase tracking-wider transition">Tambah</button>
+          </form>
+        </div>
+
+      </div>
+
+      <!-- FINAL ROW: KONTAK DARURAT NASIONAL (HALAMAN BERAKHIR TEPAT DI SINI) -->
+      <div class="bg-paper-alt border-t-2 border-b-2 border-ink py-8">
+        <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+          <div class="font-mono text-xs font-bold uppercase tracking-widest text-ink">Kontak Darurat Nasional</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 border border-ink divide-y sm:divide-y-0 sm:divide-x divide-ink bg-paper">
+            <div class="p-5">
+              <div class="font-mono text-3xl font-bold text-signal tabular">112</div>
+              <div class="text-sm font-semibold text-ink mt-1">Layanan Darurat Terpadu</div>
+            </div>
+            <div class="p-5">
+              <div class="font-mono text-3xl font-bold text-ink tabular">117</div>
+              <div class="text-sm font-semibold text-ink mt-1">BNPB dan Kebencanaan</div>
+            </div>
+            <div class="p-5">
+              <div class="font-mono text-3xl font-bold text-cobalt tabular">119</div>
+              <div class="text-sm font-semibold text-ink mt-1">Kementerian Kesehatan dan Ambulans</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ------------------------------------------------------------
+    // STATE & CALIBRATED MODEL (56.7 cm = 1,266.52 ha)
+    // ------------------------------------------------------------
+    const state = {
+      robCm: 56.7,
+      years: 0,
+      subRate: 14,
+      mapMode: 'leaflet',
+      layers: {
+        flood: true,
+        villages: true,
+        roads: true,
+        facilities: true,
+        dikes: true
+      }
+    };
+
+    function getEffectiveCm() {
+      return Number((state.robCm + state.years * state.subRate).toFixed(1));
+    }
+
+    function calcAreaHa(effCm) {
+      if (effCm <= 0) return 0;
+      return Number((1266.52 * Math.pow(effCm / 56.7, 1.12)).toFixed(2));
+    }
+
+    function fmtNum(val, dec = 1) {
+      return Number(val).toLocaleString('id-ID', {
+        minimumFractionDigits: dec,
+        maximumFractionDigits: dec
+      });
+    }
+
+    function depthColor(cm) {
+      if (cm < 10) return 'transparent';
+      if (cm <= 30) return '#3B82F6';
+      if (cm <= 60) return '#1D4ED8';
+      if (cm <= 100) return '#0B3D91';
+      return '#C8102E';
+    }
+
+    function getObjectStatus(localDepth) {
+      if (localDepth >= 15) return { label: 'TERDAMPAK', cls: 'bg-signal text-white' };
+      if (localDepth > 0) return { label: 'WASPADA', cls: 'bg-warn text-white' };
+      return { label: 'AMAN', cls: 'border border-cobalt text-cobalt bg-paper' };
+    }
+
+    function getGlobalRisk(effCm) {
+      if (effCm < 15) return { label: 'AMAN', cls: 'bg-paper text-ink border border-white' };
+      if (effCm < 45) return { label: 'WASPADA', cls: 'bg-warn text-white' };
+      if (effCm <= 85) return { label: 'SIAGA', cls: 'bg-cobalt text-white' };
+      return { label: 'BAHAYA', cls: 'bg-signal text-white' };
+    }
+
+    // ------------------------------------------------------------
+    // 16 ILLUSTRATIVE INFRASTRUCTURE POINTS
+    // ------------------------------------------------------------
+    const infraPoints = [
+      { id: 'P01', name: 'Permukiman Pesisir Utara Sriwulan', village: 'Sriwulan', cat: 'Permukiman', threshold: 18, lat: -6.9295, lng: 110.4785, x: 210, y: 260 },
+      { id: 'P02', name: 'Tambak Timur Sriwulan', village: 'Sriwulan', cat: 'Tambak', threshold: 10, lat: -6.9245, lng: 110.4835, x: 245, y: 220 },
+      { id: 'P03', name: 'Jalan Lingkungan RW Pesisir Sriwulan', village: 'Sriwulan', cat: 'Jalan', threshold: 24, lat: -6.9355, lng: 110.4795, x: 220, y: 295 },
+      { id: 'P04', name: 'Puskesmas Pembantu Ilustratif Sriwulan', village: 'Sriwulan', cat: 'Fasilitas Umum', threshold: 45, lat: -6.9420, lng: 110.4810, x: 230, y: 335 },
+      { id: 'P05', name: 'Permukiman Pesisir Bedono', village: 'Bedono', cat: 'Permukiman', threshold: 16, lat: -6.9195, lng: 110.4985, x: 375, y: 210 },
+      { id: 'P06', name: 'Tambak Pesisir Bedono', village: 'Bedono', cat: 'Tambak', threshold: 8, lat: -6.9135, lng: 110.5025, x: 405, y: 175 },
+      { id: 'P07', name: 'Jalan Penghubung Desa Bedono', village: 'Bedono', cat: 'Jalan', threshold: 22, lat: -6.9260, lng: 110.5010, x: 392, y: 250 },
+      { id: 'P08', name: 'Sekolah Dasar Ilustratif Bedono', village: 'Bedono', cat: 'Fasilitas Umum', threshold: 42, lat: -6.9310, lng: 110.4970, x: 365, y: 280 },
+      { id: 'P09', name: 'Permukiman Pesisir Timbulsloko', village: 'Timbulsloko', cat: 'Permukiman', threshold: 14, lat: -6.9085, lng: 110.5175, x: 540, y: 150 },
+      { id: 'P10', name: 'Tambak Produktif Timbulsloko', village: 'Timbulsloko', cat: 'Tambak', threshold: 6, lat: -6.9035, lng: 110.5210, x: 575, y: 120 },
+      { id: 'P11', name: 'Balai Warga Evakuasi Timbulsloko', village: 'Timbulsloko', cat: 'Fasilitas Umum', threshold: 50, lat: -6.9165, lng: 110.5150, x: 525, y: 195 },
+      { id: 'P12', name: 'Permukiman Desa Purwosari', village: 'Purwosari', cat: 'Permukiman', threshold: 52, lat: -6.9480, lng: 110.4995, x: 380, y: 365 },
+      { id: 'P13', name: 'Tambak Desa Surodadi', village: 'Surodadi', cat: 'Tambak', threshold: 15, lat: -6.9060, lng: 110.5335, x: 660, y: 145 },
+      { id: 'P14', name: 'Jalan Desa Gemulak', village: 'Gemulak', cat: 'Jalan', threshold: 48, lat: -6.9365, lng: 110.5190, x: 555, y: 300 },
+      { id: 'P15', name: 'Fasilitas Umum Desa Sayung', village: 'Sayung', cat: 'Fasilitas Umum', threshold: 75, lat: -6.9565, lng: 110.5125, x: 500, y: 415 },
+      { id: 'P16', name: 'Ruas Pantura Semarang Demak', village: 'Pantura', cat: 'Jalan', threshold: 60, lat: -6.9535, lng: 110.4950, x: 345, y: 398 }
+    ];
+
+    const dikeBreaches = [
+      { name: 'Titik Tanggul Jebol Sriwulan 1', lat: -6.9218, lng: 110.4745, x: 175, y: 205 },
+      { name: 'Titik Tanggul Jebol Sriwulan 2', lat: -6.9205, lng: 110.4832, x: 245, y: 195 }
+    ];
+
+    const villagesGeo = [
+      { name: 'Sriwulan', elev: 18, coords: [[-6.918, 110.466], [-6.918, 110.488], [-6.946, 110.488], [-6.946, 110.466]], svg: '120,190 290,190 290,360 120,360' },
+      { name: 'Bedono', elev: 16, coords: [[-6.909, 110.488], [-6.909, 110.508], [-6.934, 110.508], [-6.934, 110.488]], svg: '290,145 460,145 460,295 290,295' },
+      { name: 'Timbulsloko', elev: 14, coords: [[-6.898, 110.508], [-6.898, 110.528], [-6.922, 110.528], [-6.922, 110.508]], svg: '460,100 620,100 620,235 460,235' },
+      { name: 'Surodadi', elev: 15, coords: [[-6.899, 110.528], [-6.899, 110.544], [-6.926, 110.544], [-6.926, 110.528]], svg: '620,105 740,105 740,255 620,255' },
+      { name: 'Purwosari', elev: 52, coords: [[-6.940, 110.488], [-6.940, 110.508], [-6.964, 110.508], [-6.964, 110.488]], svg: '290,295 460,295 460,445 290,445' },
+      { name: 'Gemulak', elev: 48, coords: [[-6.922, 110.508], [-6.922, 110.532], [-6.944, 110.532], [-6.944, 110.508]], svg: '460,235 650,235 650,350 460,350' },
+      { name: 'Sayung', elev: 70, coords: [[-6.944, 110.508], [-6.944, 110.534], [-6.966, 110.534], [-6.966, 110.508]], svg: '460,350 660,350 660,460 460,460' }
+    ];
+
+    // ------------------------------------------------------------
+    // MOBILE NAV & EVIDENCE TABS
+    // ------------------------------------------------------------
+    function toggleMobileMenu() {
+      const m = document.getElementById('mobile-menu');
+      const b = document.getElementById('mobile-menu-btn');
+      const hidden = m.classList.toggle('hidden');
+      b.textContent = hidden ? 'Menu' : 'Tutup';
+    }
+    function closeMobileMenu() {
+      document.getElementById('mobile-menu').classList.add('hidden');
+      document.getElementById('mobile-menu-btn').textContent = 'Menu';
+    }
+
+    function selectEvidenceTab(idx) {
+      document.querySelectorAll('.ev-tab').forEach((t, i) => {
+        const active = i === idx;
+        t.className = active
+          ? 'ev-tab py-3 px-2 font-mono text-xs font-bold uppercase bg-cobalt text-white transition'
+          : 'ev-tab py-3 px-2 font-mono text-xs font-bold uppercase bg-paper text-ink hover:bg-paper-alt transition';
+      });
+      document.querySelectorAll('.ev-panel').forEach((p, i) => {
+        p.classList.toggle('hidden', i !== idx);
+      });
+    }
+
+    // ------------------------------------------------------------
+    // CHARTS
+    // ------------------------------------------------------------
+    let sensitivityChart = null;
+
+    function initEvidenceChart() {
+      const ctx = document.getElementById('evidence-chart').getContext('2d');
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['23 Mei 2022 Sriwulan', '31 Mei 2023 Tiga Desa'],
+          datasets: [
+            {
+              label: 'Kepala Keluarga (KK)',
+              data: [2700, 2812],
+              backgroundColor: '#0B3D91',
+              borderRadius: 0,
+              maxBarThickness: 56
+            },
+            {
+              label: 'Jiwa Terdampak',
+              data: [10000, 11284],
+              backgroundColor: '#0A0A0A',
+              borderRadius: 0,
+              maxBarThickness: 56
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: {
+                boxWidth: 12,
+                boxHeight: 12,
+                color: '#0A0A0A',
+                font: { family: 'IBM Plex Mono', size: 10, weight: 'bold' }
+              }
+            },
+            tooltip: {
+              cornerRadius: 0,
+              backgroundColor: '#0A0A0A',
+              titleFont: { family: 'IBM Plex Mono', size: 11 },
+              bodyFont: { family: 'IBM Plex Mono', size: 11 }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: '#D4D4D4' },
+              ticks: { color: '#404040', font: { family: 'IBM Plex Mono', size: 10 } }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { color: '#0A0A0A', font: { family: 'IBM Plex Sans', size: 11, weight: 'bold' } }
+            }
+          }
+        }
+      });
+    }
+
+    function initSensitivityChart() {
+      const pts = [];
+      for (let d = 0; d <= 150; d += 10) pts.push({ x: d, y: calcAreaHa(d) });
+      const ctx = document.getElementById('sensitivity-chart').getContext('2d');
+      sensitivityChart = new Chart(ctx, {
+        type: 'scatter',
+        data: {
+          datasets: [
+            {
+              label: 'Kurva Luas (ha)',
+              data: pts,
+              showLine: true,
+              borderColor: '#3B82F6',
+              backgroundColor: 'transparent',
+              borderWidth: 2,
+              pointRadius: 0,
+              tension: 0.2
+            },
+            {
+              label: 'Referensi 56,7 cm',
+              data: [{ x: 56.7, y: 1266.52 }],
+              pointRadius: 6,
+              pointStyle: 'rect',
+              backgroundColor: '#FFFFFF',
+              borderColor: '#0B3D91',
+              borderWidth: 2
+            },
+            {
+              label: 'Simulasi Aktif',
+              data: [{ x: 56.7, y: 1266.52 }],
+              pointRadius: 7,
+              pointStyle: 'rect',
+              backgroundColor: '#C8102E',
+              borderColor: '#FFFFFF',
+              borderWidth: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: { color: '#FFFFFF', boxWidth: 10, font: { family: 'IBM Plex Mono', size: 10 } }
+            },
+            tooltip: {
+              cornerRadius: 0,
+              backgroundColor: '#FFFFFF',
+              titleColor: '#0A0A0A',
+              bodyColor: '#0A0A0A',
+              titleFont: { family: 'IBM Plex Mono', size: 10 },
+              bodyFont: { family: 'IBM Plex Mono', size: 10 }
+            }
+          },
+          scales: {
+            x: {
+              type: 'linear',
+              min: 0,
+              max: 150,
+              grid: { color: '#2A2A2A' },
+              ticks: { color: '#CCCCCC', font: { family: 'IBM Plex Mono', size: 10 } },
+              title: { display: true, text: 'Tinggi Efektif (cm)', color: '#AAAAAA', font: { family: 'IBM Plex Mono', size: 10 } }
+            },
+            y: {
+              beginAtZero: true,
+              grid: { color: '#2A2A2A' },
+              ticks: { color: '#CCCCCC', font: { family: 'IBM Plex Mono', size: 10 } },
+              title: { display: true, text: 'Luas (ha)', color: '#AAAAAA', font: { family: 'IBM Plex Mono', size: 10 } }
+            }
+          }
+        }
+      });
+    }
+
+    // ------------------------------------------------------------
+    // MAP INITIALIZATION (LEAFLET + SCHEMATIC SVG FALLBACK)
+    // ------------------------------------------------------------
+    let map = null;
+    let lGroups = {};
+    let lFloodPolys = [];
+    let lMarkers = {};
+
+    function initMap() {
+      try {
+        map = L.map('leaflet-map', { center: [-6.928, 110.504], zoom: 12 });
+        const tiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+          attribution: 'OpenStreetMap CARTO',
+          maxZoom: 18
+        });
+        tiles.on('tileerror', () => {
+          setMapMode('schematic');
+        });
+        tiles.addTo(map);
+
+        lGroups = {
+          flood: L.layerGroup().addTo(map),
+          villages: L.layerGroup().addTo(map),
+          roads: L.layerGroup().addTo(map),
+          facilities: L.layerGroup().addTo(map),
+          dikes: L.layerGroup().addTo(map)
+        };
+
+        // Coastline
+        L.polyline([[-6.912, 110.455], [-6.898, 110.500], [-6.896, 110.548]], {
+          color: '#0B3D91', weight: 3
+        }).addTo(lGroups.villages);
+
+        // Villages + Flood Polygons
+        lFloodPolys = villagesGeo.map(v => {
+          L.polygon(v.coords, { color: '#0A0A0A', weight: 1.5, fillOpacity: 0 }).addTo(lGroups.villages);
+          L.marker(L.polygon(v.coords).getBounds().getCenter(), {
+            interactive: false,
+            icon: L.divIcon({ className: '', html: `<div class="map-label-box">${v.name}</div>`, iconSize: [72, 16], iconAnchor: [36, 8] })
+          }).addTo(lGroups.villages);
+          const fp = L.polygon(v.coords, { color: '#1D4ED8', weight: 1, fillColor: '#1D4ED8', fillOpacity: 0.45 }).addTo(lGroups.flood);
+          return { v, fp };
+        });
+
+        // Main Pantura Road
+        L.polyline([[-6.952, 110.455], [-6.954, 110.495], [-6.957, 110.545]], {
+          color: '#0A0A0A', weight: 4
+        }).bindPopup('<strong>Jalan Pantura Semarang Demak</strong>').addTo(lGroups.roads);
+
+        // Dike Breaches
+        dikeBreaches.forEach(d => {
+          L.rectangle([[d.lat - 0.0018, d.lng - 0.0018], [d.lat + 0.0018, d.lng + 0.0018]], {
+            color: '#FFFFFF', weight: 2, fillColor: '#C8102E', fillOpacity: 1
+          }).bindPopup(`<div style="font-size:12px;"><strong>${d.name}</strong><br/>Status: Titik Rawan Jebol</div>`).addTo(lGroups.dikes);
+        });
+
+        // Infrastructure Points
+        infraPoints.forEach(pt => {
+          const m = L.circleMarker([pt.lat, pt.lng], {
+            radius: 7,
+            color: '#0A0A0A',
+            weight: 2,
+            fillColor: '#0B3D91',
+            fillOpacity: 1
+          });
+          lMarkers[pt.id] = m;
+          if (pt.cat === 'Jalan') m.addTo(lGroups.roads);
+          else m.addTo(lGroups.facilities);
+        });
+
+        map.on('mousemove', (e) => {
+          document.getElementById('map-coord').textContent = `${Math.abs(e.latlng.lat).toFixed(4)} LS ${e.latlng.lng.toFixed(4)} BT`;
+        });
+      } catch (err) {
+        setMapMode('schematic');
+      }
+    }
+
+    function setMapMode(mode) {
+      state.mapMode = mode;
+      const isSch = mode === 'schematic';
+      document.getElementById('schematic-map-wrap').classList.toggle('hidden', !isSch);
+      document.getElementById('leaflet-map').classList.toggle('invisible', isSch);
+      document.getElementById('mode-leaflet-btn').className = isSch
+        ? 'py-2 bg-bench-bg text-neutral-300 uppercase'
+        : 'py-2 bg-cobalt text-white font-bold uppercase';
+      document.getElementById('mode-schematic-btn').className = isSch
+        ? 'py-2 bg-cobalt text-white font-bold uppercase'
+        : 'py-2 bg-bench-bg text-neutral-300 uppercase';
+      document.getElementById('map-mode-label').textContent = isSch
+        ? 'Mode Skematik Offline Kecamatan Sayung'
+        : 'Kanvas Peta Risiko Kecamatan Sayung';
+      if (!isSch && map) setTimeout(() => map.invalidateSize(), 100);
+      renderSchematicMap(getEffectiveCm());
+    }
+
+    function toggleLayer(key, show) {
+      state.layers[key] = show;
+      if (map && lGroups[key]) {
+        if (show) lGroups[key].addTo(map);
+        else map.removeLayer(lGroups[key]);
+      }
+      renderSchematicMap(getEffectiveCm());
+    }
+
+    function renderSchematicMap(eff) {
+      const svg = document.getElementById('schematic-svg');
+      if (!svg) return;
+      let html = `<rect x="0" y="0" width="800" height="520" fill="#0E0E0E" />`;
+      // Grid
+      for (let i = 100; i < 800; i += 100) html += `<line x1="${i}" y1="0" x2="${i}" y2="520" stroke="#1E1E1E" stroke-width="1"/>`;
+      for (let j = 80; j < 520; j += 80) html += `<line x1="0" y1="${j}" x2="800" y2="${j}" stroke="#1E1E1E" stroke-width="1"/>`;
+      // Sea strip
+      html += `<rect x="0" y="0" width="800" height="96" fill="#0B3D91"/>`;
+      html += `<text x="20" y="54" fill="#FFFFFF" font-family="IBM Plex Mono, monospace" font-size="14" font-weight="700">LAUT JAWA</text>`;
+
+      // Villages + Flood
+      villagesGeo.forEach(v => {
+        const local = Math.max(0, eff - v.elev);
+        const fc = depthColor(local);
+        if (state.layers.flood && local >= 10) {
+          html += `<polygon points="${v.svg}" fill="${fc}" fill-opacity="0.72"/>`;
+        }
+        if (state.layers.villages) {
+          html += `<polygon points="${v.svg}" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>`;
+          const pts = v.svg.split(' ')[0].split(',');
+          html += `<text x="${Number(pts[0]) + 8}" y="${Number(pts[1]) + 18}" fill="#FFFFFF" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700">${v.name.toUpperCase()}</text>`;
+        }
+      });
+
+      // Pantura Road
+      if (state.layers.roads) {
+        html += `<line x1="40" y1="398" x2="760" y2="412" stroke="#FFFFFF" stroke-width="4"/>`;
+        html += `<text x="60" y="388" fill="#FFFFFF" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700">JALAN PANTURA SEMARANG DEMAK</text>`;
+      }
+
+      // Dikes
+      if (state.layers.dikes) {
+        dikeBreaches.forEach(d => {
+          html += `<rect x="${d.x - 8}" y="${d.y - 8}" width="16" height="16" fill="#C8102E" stroke="#FFFFFF" stroke-width="2"/>`;
+        });
+      }
+
+      // Points
+      infraPoints.forEach(pt => {
+        const isRoad = pt.cat === 'Jalan';
+        if ((isRoad && !state.layers.roads) || (!isRoad && !state.layers.facilities)) return;
+        const local = Math.max(0, eff - pt.threshold);
+        const col = local >= 15 ? '#C8102E' : local > 0 ? '#B45309' : '#0B3D91';
+        html += `<rect x="${pt.x - 6}" y="${pt.y - 6}" width="12" height="12" fill="${col}" stroke="#FFFFFF" stroke-width="1.5"/>`;
+      });
+
+      svg.innerHTML = html;
+    }
+
+    // ------------------------------------------------------------
+    // SIMULATION SYNC
+    // ------------------------------------------------------------
+    function applyPreset(rob, yr) {
+      state.robCm = rob;
+      state.years = yr;
+      document.getElementById('slider-rob').value = rob;
+      document.getElementById('slider-years').value = yr;
+      document.querySelectorAll('.preset-btn').forEach(b => {
+        const active = Number(b.dataset.preset) === rob;
+        b.className = active
+          ? 'preset-btn py-2 px-2 border border-cobalt bg-cobalt text-white font-bold text-left transition' + (rob === 56.7 ? ' col-span-2' : '')
+          : 'preset-btn py-2 px-2 border border-bench-rule bg-bench-bg text-neutral-200 hover:border-white text-left transition' + (Number(b.dataset.preset) === 56.7 ? ' col-span-2' : '');
+      });
+      updateAll();
+    }
+
+    function setSubRate(rate) {
+      state.subRate = rate;
+      document.querySelectorAll('.rate-btn').forEach(b => {
+        const active = Number(b.dataset.rate) === rate;
+        b.className = active
+          ? 'rate-btn py-1.5 border border-cobalt bg-cobalt text-white font-bold'
+          : 'rate-btn py-1.5 border border-bench-rule bg-bench-bg text-neutral-300';
+      });
+      updateAll();
+    }
+
+    function onSimInput() {
+      state.robCm = parseFloat(document.getElementById('slider-rob').value);
+      state.years = parseInt(document.getElementById('slider-years').value, 10);
+      updateAll();
+    }
+
+    function updateAll() {
+      const eff = getEffectiveCm();
+      const area = calcAreaHa(eff);
+      const risk = getGlobalRisk(eff);
+
+      document.getElementById('val-rob').textContent = `${fmtNum(state.robCm)} cm`;
+      document.getElementById('val-years').textContent = `${state.years} tahun`;
+      document.getElementById('metric-eff').textContent = `${fmtNum(eff)} cm`;
+      document.getElementById('metric-area').textContent = `${fmtNum(area, 2)} ha`;
+
+      const statusBox = document.getElementById('sim-status-box');
+      statusBox.textContent = risk.label;
+      statusBox.className = `px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider ${risk.cls}`;
+
+      let affected = 0;
+      infraPoints.forEach(pt => {
+        const local = Math.max(0, Number((eff - pt.threshold).toFixed(1)));
+        const st = getObjectStatus(local);
+        if (st.label === 'TERDAMPAK') affected++;
+        if (lMarkers[pt.id]) {
+          lMarkers[pt.id].setStyle({
+            fillColor: st.label === 'TERDAMPAK' ? '#C8102E' : st.label === 'WASPADA' ? '#B45309' : '#0B3D91'
+          });
+          lMarkers[pt.id].bindPopup(`
+            <div style="font-size:12px;min-width:190px;font-family:'IBM Plex Sans',sans-serif;">
+              <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;font-weight:700;color:#0B3D91;">${pt.id} ${pt.cat.toUpperCase()}</div>
+              <div style="font-weight:700;margin:2px 0;">${pt.name}</div>
+              <div style="font-size:11px;color:#404040;">Desa ${pt.village} Ambang ${pt.threshold} cm</div>
+              <div style="margin-top:6px;padding-top:6px;border-top:1px solid #D4D4D4;font-family:'IBM Plex Mono',monospace;font-size:11px;display:flex;justify-content:space-between;">
+                <span>Kedalaman</span><strong>${fmtNum(local)} cm</strong>
+              </div>
+              <div style="margin-top:3px;font-family:'IBM Plex Mono',monospace;font-size:11px;display:flex;justify-content:space-between;">
+                <span>Status</span><strong>${st.label}</strong>
+              </div>
+            </div>
+          `);
+        }
+      });
+
+      document.getElementById('metric-affected').textContent = `${affected} dari ${infraPoints.length} titik`;
+
+      // Update Leaflet Flood Polygons
+      lFloodPolys.forEach(({ v, fp }) => {
+        const local = Math.max(0, eff - v.elev);
+        const col = depthColor(local);
+        fp.setStyle({
+          color: local >= 10 ? col : 'transparent',
+          fillColor: col,
+          fillOpacity: local >= 10 ? Math.min(0.75, 0.35 + local / 200) : 0
+        });
+      });
+
+      renderSchematicMap(eff);
+      updateCrossSection(eff);
+      if (sensitivityChart) {
+        sensitivityChart.data.datasets[2].data = [{ x: Math.min(150, eff), y: area }];
+        sensitivityChart.update('none');
+      }
+      renderTable();
+    }
+
+    function updateCrossSection(eff) {
+      const yWater = Math.max(52, Math.min(168, 168 - (eff / 150) * 114));
+      const overtop = eff > 56.7;
+      document.getElementById('cs-sea').setAttribute('y', yWater);
+      document.getElementById('cs-sea').setAttribute('height', 220 - yWater);
+      document.getElementById('cs-sea').setAttribute('fill', overtop ? '#C8102E' : '#0B3D91');
+      document.getElementById('cs-line').setAttribute('y1', yWater);
+      document.getElementById('cs-line').setAttribute('y2', yWater);
+      document.getElementById('cs-line').setAttribute('stroke', overtop ? '#C8102E' : '#3B82F6');
+
+      const inY = overtop ? yWater : Math.min(166, yWater + 18);
+      document.getElementById('cs-inland').setAttribute('y', inY);
+      document.getElementById('cs-inland').setAttribute('height', Math.max(0, 220 - inY));
+      document.getElementById('cs-inland').setAttribute('fill', overtop ? '#C8102E' : '#1D4ED8');
+
+      const tag = document.getElementById('cs-status-tag');
+      tag.textContent = overtop ? 'MELAMPAUI TANGGUL 56,7 CM' : 'DI BAWAH TANGGUL 56,7 CM';
+      tag.className = overtop
+        ? 'font-mono text-[10px] font-bold uppercase px-2 py-0.5 bg-signal text-white'
+        : 'font-mono text-[10px] font-bold uppercase px-2 py-0.5 bg-cobalt text-white';
+    }
+
+    // ------------------------------------------------------------
+    // EXPOSURE TABLE, PAN TO MAP & CSV EXPORT
+    // ------------------------------------------------------------
+    function getFilteredRows() {
+      const eff = getEffectiveCm();
+      const v = document.getElementById('f-village').value;
+      const c = document.getElementById('f-category').value;
+      const s = document.getElementById('f-status').value;
+      const q = (document.getElementById('f-search').value || '').toLowerCase().trim();
+
+      return infraPoints.map(pt => {
+        const local = Math.max(0, Number((eff - pt.threshold).toFixed(1)));
+        const st = getObjectStatus(local);
+        return { ...pt, local, status: st.label, statusCls: st.cls };
+      }).filter(r => {
+        if (v !== 'ALL' && r.village !== v) return false;
+        if (c !== 'ALL' && r.cat !== c) return false;
+        if (s !== 'ALL' && r.status !== s) return false;
+        if (q && !r.name.toLowerCase().includes(q) && !r.village.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    function renderTable() {
+      const rows = getFilteredRows();
+      const tbody = document.getElementById('exposure-tbody');
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center font-mono text-xs text-ink-sub">Tidak ada data yang sesuai filter.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map(r => `
+        <tr class="hover:bg-paper-alt transition">
+          <td class="py-3 px-4 font-semibold text-ink">${r.name}</td>
+          <td class="py-3 px-4 font-mono text-xs text-ink-sub">${r.village}</td>
+          <td class="py-3 px-4 text-ink-sub">${r.cat}</td>
+          <td class="py-3 px-4 text-right font-mono text-xs tabular">${r.threshold} cm</td>
+          <td class="py-3 px-4 text-right font-mono text-xs font-bold tabular">${fmtNum(r.local)} cm</td>
+          <td class="py-3 px-4 text-center"><span class="inline-block px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${r.statusCls}">${r.status}</span></td>
+          <td class="py-3 px-4 text-right"><button onclick="focusPoint('${r.id}', ${r.lat}, ${r.lng})" class="font-mono text-[11px] font-bold text-cobalt hover:underline uppercase">Lihat di Peta</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function focusPoint(id, lat, lng) {
+      document.getElementById('simulator').scrollIntoView({ behavior: 'smooth' });
+      setTimeout(() => {
+        if (state.mapMode === 'leaflet' && map) {
+          map.invalidateSize();
+          map.flyTo([lat, lng], 14, { duration: 0.6 });
+          setTimeout(() => { if (lMarkers[id]) lMarkers[id].openPopup(); }, 650);
+        }
+      }, 300);
+    }
+
+    function exportCSV() {
+      const eff = getEffectiveCm();
+      const rows = getFilteredRows();
+      const header = ['ID', 'Objek', 'Desa', 'Kategori', 'Ambang Genang cm', 'Kedalaman Saat Ini cm', 'Tinggi Efektif Simulasi cm', 'Status'];
+      const lines = [
+        header.join(','),
+        ...rows.map(r => [r.id, r.name, r.village, r.cat, r.threshold, r.local, eff, r.status].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
+      ];
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `TIDALREADY_Keterpaparan_Sayung_${eff}cm.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // ------------------------------------------------------------
+    // CHECKLIST LOCALSTORAGE (7 INITIAL ITEMS)
+    // ------------------------------------------------------------
+    const CL_KEY = 'tidalready_checklist_swiss_v1';
+    const DEFAULT_ITEMS = [
+      { id: 'c1', label: 'Dokumen penting kedap air', checked: false },
+      { id: 'c2', label: 'Obat pribadi dan P3K', checked: false },
+      { id: 'c3', label: 'Air minum dan makanan siap saji', checked: false },
+      { id: 'c4', label: 'Senter baterai cadangan dan peluit', checked: false },
+      { id: 'c5', label: 'Powerbank terisi penuh', checked: false },
+      { id: 'c6', label: 'Pakaian kering dan alas kaki tahan air', checked: false },
+      { id: 'c7', label: 'Uang tunai secukupnya', checked: false }
+    ];
+
+    function getCL() {
+      try {
+        const raw = localStorage.getItem(CL_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      return DEFAULT_ITEMS.map(x => ({ ...x }));
+    }
+
+    function saveCL(items) {
+      try { localStorage.setItem(CL_KEY, JSON.stringify(items)); } catch {}
+    }
+
+    function renderCL() {
+      const items = getCL();
+      const done = items.filter(i => i.checked).length;
+      const pct = items.length ? Math.round((done / items.length) * 100) : 0;
+      document.getElementById('cl-pct-label').textContent = `${pct} persen (${done} dari ${items.length})`;
+      document.getElementById('cl-bar').style.width = `${pct}%`;
+
+      document.getElementById('cl-list').innerHTML = items.map(it => `
+        <div class="py-2.5 flex items-center justify-between gap-3">
+          <label class="flex items-center gap-3 cursor-pointer text-sm flex-1">
+            <input type="checkbox" ${it.checked ? 'checked' : ''} onchange="toggleCL('${it.id}', this.checked)" class="w-4 h-4 accent-cobalt shrink-0" />
+            <span class="${it.checked ? 'line-through text-ink-sub' : 'text-ink font-medium'}">${it.label}</span>
+          </label>
+          <button onclick="deleteCL('${it.id}')" class="no-print font-mono text-[10px] font-bold uppercase text-signal hover:underline shrink-0">Hapus</button>
+        </div>
+      `).join('');
+    }
+
+    function toggleCL(id, checked) {
+      const items = getCL();
+      const it = items.find(x => x.id === id);
+      if (it) it.checked = checked;
+      saveCL(items);
+      renderCL();
+    }
+
+    function deleteCL(id) {
+      saveCL(getCL().filter(x => x.id !== id));
+      renderCL();
+    }
+
+    function addChecklistItem(e) {
+      e.preventDefault();
+      const inp = document.getElementById('cl-input');
+      const val = inp.value.trim();
+      if (!val) return;
+      const items = getCL();
+      items.push({ id: 'u' + Date.now(), label: val, checked: false });
+      saveCL(items);
+      inp.value = '';
+      renderCL();
+    }
+
+    function resetChecklist() {
+      try { localStorage.removeItem(CL_KEY); } catch {}
+      renderCL();
+    }
+
+    // ------------------------------------------------------------
+    // INIT ON LOAD
+    // ------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      initEvidenceChart();
+      initSensitivityChart();
+      initMap();
+      updateAll();
+      renderCL();
+    });
+  </script>
+</body>
+</html>
