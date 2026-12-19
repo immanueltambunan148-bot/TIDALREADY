@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TIDALREADY Pemetaan Risiko Banjir Rob Kecamatan Sayung Demak</title>
+
+  <!-- Google Fonts: Newsreader, Instrument Sans, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            sans: ['Instrument Sans', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+          },
+          colors: {
+            paper: '#F5F2EA',
+            surface: '#ECE7DA',
+            ink: '#0F1F26',
+            muted: '#4A5A60',
+            rule: '#D3CCB9',
+            teal: {
+              deep: '#125C68',
+              mid: '#2E7D8B',
+              soft: '#8EBCC4',
+            },
+            terra: '#C2412D',
+            abyss: '#0E1D24',
+            panel: '#142730',
+            nightrule: '#243C47',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Leaflet CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <style>
+    html, body {
+      background-color: #F5F2EA;
+      color: #0F1F26;
+      font-family: 'Instrument Sans', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    ul, ol {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Slider datar polos */
+    input[type="range"].plain-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 2px;
+      background: #36525F;
+      outline: none;
+      cursor: pointer;
+      border-radius: 0;
+    }
+
+    input[type="range"].plain-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      background: #F5F2EA;
+      border: 2px solid #125C68;
+      border-radius: 0;
+      cursor: pointer;
+    }
+
+    input[type="range"].plain-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      background: #F5F2EA;
+      border: 2px solid #125C68;
+      border-radius: 0;
+      cursor: pointer;
+    }
+
+    /* Penyesuaian tampilan Leaflet agar polos dan selaras */
+    .leaflet-container {
+      background: #0B171D;
+      font-family: 'Instrument Sans', system-ui, sans-serif;
+    }
+
+    .leaflet-popup-content-wrapper {
+      background: #F5F2EA;
+      color: #0F1F26;
+      border: 1px solid #D3CCB9;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    .leaflet-popup-tip {
+      background: #F5F2EA;
+      box-shadow: none;
+    }
+
+    .leaflet-control-zoom a {
+      background: #142730 !important;
+      color: #F5F2EA !important;
+      border-color: #243C47 !important;
+      border-radius: 0 !important;
+    }
+
+    .leaflet-control-zoom a:hover {
+      background: #125C68 !important;
+    }
+
+    .leaflet-control-attribution {
+      background: rgba(14, 29, 36, 0.85) !important;
+      color: #9BB0B8 !important;
+      font-size: 10px !important;
+    }
+
+    .leaflet-control-attribution a {
+      color: #C7D8DE !important;
+    }
+
+    .village-label {
+      background: rgba(14, 29, 36, 0.88);
+      color: #F5F2EA;
+      border: 1px solid #3A5764;
+      padding: 2px 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      white-space: nowrap;
+      border-radius: 0;
+    }
+
+    /* Mode cetak bersih khusus panduan kesiapsiagaan */
+    @media print {
+      header,
+      #masalah,
+      #bukti,
+      #simulator,
+      #infrastruktur,
+      .no-print {
+        display: none !important;
+      }
+
+      html, body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+      }
+
+      #kesiapsiagaan {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #FFFFFF !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-paper text-ink antialiased">
+
+  <!-- Header Sticky Polos -->
+  <header class="sticky top-0 z-50 bg-paper border-b border-rule">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#masalah" class="font-serif text-xl font-medium tracking-tight text-ink">TIDALREADY</a>
+
+      <nav aria-label="Navigasi utama" class="hidden md:flex items-center gap-7 text-sm text-muted">
+        <a href="#masalah" class="hover:text-ink transition-colors">Masalah</a>
+        <a href="#bukti" class="hover:text-ink transition-colors">Bukti</a>
+        <a href="#simulator" class="hover:text-ink transition-colors">Simulator</a>
+        <a href="#infrastruktur" class="hover:text-ink transition-colors">Infrastruktur</a>
+        <a href="#kesiapsiagaan" class="hover:text-ink transition-colors">Kesiapsiagaan</a>
+      </nav>
+
+      <button id="mobile-menu-btn" type="button" onclick="toggleMobileMenu()" class="md:hidden text-sm font-medium text-ink border border-rule px-3 py-1.5 bg-paper hover:bg-surface transition-colors">
+        Menu
+      </button>
+    </div>
+
+    <div id="mobile-menu" class="hidden md:hidden border-t border-rule bg-paper">
+      <div class="px-4 py-3 flex flex-col gap-2 text-sm">
+        <a href="#masalah" onclick="closeMobileMenu()" class="py-1.5 border-b border-rule text-ink">Masalah</a>
+        <a href="#bukti" onclick="closeMobileMenu()" class="py-1.5 border-b border-rule text-ink">Bukti</a>
+        <a href="#simulator" onclick="closeMobileMenu()" class="py-1.5 border-b border-rule text-ink">Simulator</a>
+        <a href="#infrastruktur" onclick="closeMobileMenu()" class="py-1.5 border-b border-rule text-ink">Infrastruktur</a>
+        <a href="#kesiapsiagaan" onclick="closeMobileMenu()" class="py-1.5 text-ink">Kesiapsiagaan</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- Bagian 1: Hero & KPI Ledger -->
+    <section id="masalah" class="border-b border-rule">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 sm:pt-20 pb-12 sm:pb-16">
+        <div class="max-w-4xl">
+          <p class="text-xs font-medium uppercase tracking-widest text-teal-deep mb-4">
+            Kecamatan Sayung Kabupaten Demak Jawa Tengah
+          </p>
+          <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-normal leading-tight text-ink">
+            Pemetaan risiko banjir rob dan kesiapsiagaan pesisir Sayung
+          </h1>
+          <p class="mt-6 text-base sm:text-lg text-muted leading-relaxed max-w-3xl">
+            Banjir rob di kawasan pesisir Kecamatan Sayung terjadi akibat masuknya air laut ke daratan ketika muka air laut naik, diperparah oleh penurunan muka tanah serta kondisi topografi pesisir yang rendah. Genangan berdampak pada permukiman, jaringan jalan, tambak, dan fasilitas umum dengan perhatian khusus pada Desa Sriwulan karena riwayat kejadian rob berulang.
+          </p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a href="#simulator" class="inline-block px-5 py-3 bg-ink text-paper text-sm font-medium hover:bg-teal-deep transition-colors">
+              Buka simulator rob
+            </a>
+            <a href="#bukti" class="inline-block px-5 py-3 border border-ink text-ink text-sm font-medium hover:bg-surface transition-colors">
+              Lihat bukti riset
+            </a>
+          </div>
+        </div>
+
+        <!-- Ledger KPI 4 Kolom -->
+        <div class="mt-14 pt-8 border-t border-rule grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div class="lg:border-r lg:border-rule lg:pr-6">
+            <div class="font-mono text-3xl sm:text-4xl font-medium text-ink tabular-nums">56,7 cm</div>
+            <p class="mt-2 text-sm text-muted leading-snug">Estimasi tinggi genangan rob Maret 2023</p>
+          </div>
+          <div class="lg:border-r lg:border-rule lg:pr-6">
+            <div class="font-mono text-3xl sm:text-4xl font-medium text-ink tabular-nums">1.266,52 ha</div>
+            <p class="mt-2 text-sm text-muted leading-snug">Estimasi luas genangan riset Undip 2024</p>
+          </div>
+          <div class="lg:border-r lg:border-rule lg:pr-6">
+            <div class="font-mono text-3xl sm:text-4xl font-medium text-ink tabular-nums">7 hingga 21 cm</div>
+            <p class="mt-2 text-sm text-muted leading-snug">Laju penurunan muka tanah per tahun</p>
+          </div>
+          <div>
+            <div class="font-mono text-3xl sm:text-4xl font-medium text-terra tabular-nums">11.284 jiwa</div>
+            <p class="mt-2 text-sm text-muted leading-snug">Warga terdampak kejadian 31 Mei 2023</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bagian 2: Bukti Riset & Rancangan Kerja -->
+    <section id="bukti" class="border-b border-rule py-14 sm:py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+        <div class="max-w-3xl">
+          <h2 class="font-serif text-3xl sm:text-4xl font-normal text-ink">
+            Bukti kejadian dan dasar ilmiah
+          </h2>
+          <p class="mt-3 text-sm sm:text-base text-muted leading-relaxed">
+            Pemilihan Kecamatan Sayung didasarkan pada penelitian ilmiah serta laporan resmi instansi yang mendokumentasikan kejadian banjir rob, penurunan muka tanah, dan jumlah warga terdampak.
+          </p>
+        </div>
+
+        <!-- Tab Bukti & Grafik Perbandingan -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+          <div class="lg:col-span-6 space-y-6">
+            <div class="flex flex-wrap border-b border-rule gap-6" role="tablist" aria-label="Sumber bukti">
+              <button type="button" role="tab" onclick="selectEvidenceTab('bpbd')" data-ev="bpbd" class="ev-tab pb-3 text-sm font-medium border-b-2 border-ink text-ink transition-colors">
+                BPBD Jateng 2022
+              </button>
+              <button type="button" role="tab" onclick="selectEvidenceTab('undip')" data-ev="undip" class="ev-tab pb-3 text-sm font-medium border-b-2 border-transparent text-muted hover:text-ink transition-colors">
+                Khairullah dkk 2024
+              </button>
+              <button type="button" role="tab" onclick="selectEvidenceTab('kemenkes')" data-ev="kemenkes" class="ev-tab pb-3 text-sm font-medium border-b-2 border-transparent text-muted hover:text-ink transition-colors">
+                Kemenkes RI 2023
+              </button>
+            </div>
+
+            <div id="ev-panel-bpbd" class="ev-panel bg-surface border border-rule p-6 space-y-3">
+              <div class="font-mono text-xs uppercase tracking-wider text-terra">23 Mei 2022</div>
+              <h3 class="font-serif text-2xl font-normal text-ink">Update Banjir Rob di Kabupaten Demak</h3>
+              <p class="text-sm text-muted leading-relaxed">
+                Kejadian rob pada 23 Mei 2022 di Desa Sriwulan Kecamatan Sayung menggenangi permukiman pada 8 RW dan 76 RT dengan perkiraan 2.700 KK atau sekitar 10.000 jiwa terdampak serta menyebabkan tanggul jebol di dua titik.
+              </p>
+            </div>
+
+            <div id="ev-panel-undip" class="ev-panel hidden bg-surface border border-rule p-6 space-y-3">
+              <div class="font-mono text-xs uppercase tracking-wider text-teal-deep">Maret 2023</div>
+              <h3 class="font-serif text-2xl font-normal text-ink">Studi Luasan Genangan Banjir Rob Akibat Kenaikan Muka Air Laut dan Penurunan Muka Tanah di Kecamatan Sayung Demak</h3>
+              <p class="text-sm text-muted leading-relaxed">
+                Indonesian Journal of Oceanography Universitas Diponegoro. Pada Maret 2023 tinggi genangan diperkirakan 56,7 cm dengan luas sekitar 1.266,52 hektare dan penurunan muka tanah periode 2021 hingga 2023 sekitar 7 hingga 21 cm per tahun.
+              </p>
+            </div>
+
+            <div id="ev-panel-kemenkes" class="ev-panel hidden bg-surface border border-rule p-6 space-y-3">
+              <div class="font-mono text-xs uppercase tracking-wider text-teal-deep">31 Mei 2023</div>
+              <h3 class="font-serif text-2xl font-normal text-ink">Laporan Pemantauan tanggal 1 Juni 2023</h3>
+              <p class="text-sm text-muted leading-relaxed">
+                Kejadian rob pada 31 Mei 2023 di Desa Sriwulan, Bedono, dan Timbulsloko berdampak pada sekitar 2.812 KK atau 11.284 jiwa.
+              </p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 bg-paper border border-rule p-6">
+            <div class="mb-4">
+              <h3 class="font-serif text-xl font-normal text-ink">Perbandingan warga dan keluarga terdampak</h3>
+              <p class="text-xs text-muted mt-1">Estimasi kejadian 23 Mei 2022 dibandingkan 31 Mei 2023</p>
+            </div>
+            <div class="h-64 w-full">
+              <canvas id="evidence-chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rancangan Kegiatan dan Sumber Data -->
+        <div class="pt-10 border-t border-rule space-y-6">
+          <h3 class="font-serif text-2xl sm:text-3xl font-normal text-ink">
+            Rancangan kegiatan dan sumber data
+          </h3>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+            <div class="space-y-8">
+              <div>
+                <h4 class="text-xs font-semibold uppercase tracking-widest text-teal-deep pb-2 border-b border-rule">
+                  Lima langkah kegiatan rancangan
+                </h4>
+                <div class="divide-y divide-rule text-sm text-ink">
+                  <p class="py-3">Pengumpulan data elevasi, pasang surut, citra satelit, lahan, dan riwayat rob.</p>
+                  <p class="py-3">Pengolahan GIS untuk mengidentifikasi elevasi pesisir rendah.</p>
+                  <p class="py-3">Simulasi potensi genangan pada beberapa skenario muka air.</p>
+                  <p class="py-3">Identifikasi permukiman, fasilitas umum, dan jaringan jalan terdampak.</p>
+                  <p class="py-3">Integrasi hasil pengolahan ke dalam website interaktif.</p>
+                </div>
+              </div>
+
+              <div>
+                <h4 class="text-xs font-semibold uppercase tracking-widest text-teal-deep pb-2 border-b border-rule">
+                  Lima luaran proyek
+                </h4>
+                <div class="divide-y divide-rule text-sm text-ink">
+                  <p class="py-3">Website Interaktif</p>
+                  <p class="py-3">Peta Risiko Banjir Rob</p>
+                  <p class="py-3">Simulator Skenario Rob</p>
+                  <p class="py-3">Peta Keterpaparan Infrastruktur</p>
+                  <p class="py-3">Buku Panduan Kesiapsiagaan Digital</p>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h4 class="text-xs font-semibold uppercase tracking-widest text-teal-deep pb-2 border-b border-rule">
+                Lima sumber data rencana
+              </h4>
+              <div class="divide-y divide-rule text-sm">
+                <div class="py-4">
+                  <div class="font-medium text-ink">DEMNAS BIG</div>
+                  <p class="text-muted mt-1">Elevasi daratan untuk mengidentifikasi kawasan pesisir rendah.</p>
+                </div>
+                <div class="py-4">
+                  <div class="font-medium text-ink">Sentinel 1 dan Sentinel 2</div>
+                  <p class="text-muted mt-1">Informasi genangan dan tutupan lahan pesisir.</p>
+                </div>
+                <div class="py-4">
+                  <div class="font-medium text-ink">BIG atau Pushidrosal</div>
+                  <p class="text-muted mt-1">Data pasang surut yang tersedia untuk acuan skenario.</p>
+                </div>
+                <div class="py-4">
+                  <div class="font-medium text-ink">BNPB dan BPBD</div>
+                  <p class="text-muted mt-1">Riwayat kejadian banjir rob dan dampak terdokumentasi.</p>
+                </div>
+                <div class="py-4">
+                  <div class="font-medium text-ink">OpenStreetMap</div>
+                  <p class="text-muted mt-1">Jaringan jalan dan lokasi fasilitas umum.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bagian 3: Workbench Gelap Peta Risiko & Simulator Rob -->
+    <section id="simulator" class="bg-abyss text-paper py-14 sm:py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div class="max-w-3xl">
+          <h2 class="font-serif text-3xl sm:text-4xl font-normal text-paper">
+            Peta risiko dan simulator skenario rob
+          </h2>
+          <p class="mt-3 text-sm text-paper/75 leading-relaxed">
+            Angka dan sebaran genangan di bawah ini merupakan indikasi potensi genangan konseptual berdasarkan kombinasi tinggi muka air rob dan asumsi penurunan muka tanah. Bukan prediksi waktu nyata maupun sistem peringatan dini operasional.
+          </p>
+        </div>
+
+        <!-- Preset Skenario -->
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="applyPreset(0)" data-preset="0" class="preset-btn px-3.5 py-2 text-xs font-medium border border-nightrule text-paper/85 hover:border-teal-soft transition-colors">
+            Normal 0 cm
+          </button>
+          <button type="button" onclick="applyPreset(30)" data-preset="30" class="preset-btn px-3.5 py-2 text-xs font-medium border border-nightrule text-paper/85 hover:border-teal-soft transition-colors">
+            Rob rendah 30 cm
+          </button>
+          <button type="button" onclick="applyPreset(56.7)" data-preset="56.7" class="preset-btn px-3.5 py-2 text-xs font-medium border border-teal-deep bg-teal-deep text-paper transition-colors">
+            Referensi Maret 2023 56,7 cm
+          </button>
+          <button type="button" onclick="applyPreset(90)" data-preset="90" class="preset-btn px-3.5 py-2 text-xs font-medium border border-nightrule text-paper/85 hover:border-teal-soft transition-colors">
+            Rob tinggi 90 cm
+          </button>
+          <button type="button" onclick="applyPreset(120)" data-preset="120" class="preset-btn px-3.5 py-2 text-xs font-medium border border-nightrule text-paper/85 hover:border-teal-soft transition-colors">
+            Ekstrem 120 cm
+          </button>
+        </div>
+
+        <!-- Panel Kontrol Simulator -->
+        <div class="bg-panel border border-nightrule p-5 space-y-5">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-end">
+            <div class="md:col-span-4">
+              <div class="flex justify-between text-xs mb-2">
+                <label for="slider-tide" class="text-paper/80">Tinggi muka air rob</label>
+                <span id="val-tide" class="font-mono text-paper tabular-nums">56,7 cm</span>
+              </div>
+              <input id="slider-tide" type="range" min="0" max="150" step="0.5" value="56.7" class="plain-slider" oninput="handleSimInput()" />
+              <div class="flex justify-between text-[10px] font-mono text-paper/50 mt-1.5 tabular-nums">
+                <span>0 cm</span>
+                <span>150 cm</span>
+              </div>
+            </div>
+
+            <div class="md:col-span-4">
+              <div class="flex justify-between text-xs mb-2">
+                <label for="slider-years" class="text-paper/80">Proyeksi penurunan muka tanah</label>
+                <span id="val-years" class="font-mono text-paper tabular-nums">0 tahun</span>
+              </div>
+              <input id="slider-years" type="range" min="0" max="10" step="1" value="0" class="plain-slider" oninput="handleSimInput()" />
+              <div class="flex justify-between text-[10px] font-mono text-paper/50 mt-1.5 tabular-nums">
+                <span>0 tahun</span>
+                <span>10 tahun</span>
+              </div>
+            </div>
+
+            <div class="md:col-span-4">
+              <div class="text-xs text-paper/80 mb-2">Laju penurunan muka tanah</div>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="setSubsidenceRate(7)" data-rate="7" class="rate-btn py-2 text-xs font-mono border border-nightrule text-paper/80 hover:border-teal-soft transition-colors">
+                  7 cm per tahun
+                </button>
+                <button type="button" onclick="setSubsidenceRate(14)" data-rate="14" class="rate-btn py-2 text-xs font-mono border border-teal-deep bg-teal-deep text-paper transition-colors">
+                  14 cm per tahun
+                </button>
+                <button type="button" onclick="setSubsidenceRate(21)" data-rate="21" class="rate-btn py-2 text-xs font-mono border border-nightrule text-paper/80 hover:border-teal-soft transition-colors">
+                  21 cm per tahun
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-nightrule flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-paper/85">
+              <label class="inline-flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" checked onchange="toggleMapLayer('flood', this.checked)" class="accent-teal-deep" />
+                <span>Zona genangan</span>
+              </label>
+              <label class="inline-flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" checked onchange="toggleMapLayer('points', this.checked)" class="accent-teal-deep" />
+                <span>Titik infrastruktur</span>
+              </label>
+              <label class="inline-flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" checked onchange="toggleMapLayer('coast', this.checked)" class="accent-teal-deep" />
+                <span>Jalur pesisir dan tanggul</span>
+              </label>
+              <label class="inline-flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" checked onchange="toggleMapLayer('villages', this.checked)" class="accent-teal-deep" />
+                <span>Batas desa fokus</span>
+              </label>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="setMapMode('leaflet')" data-mode="leaflet" class="mode-btn px-3 py-1.5 text-xs border border-teal-deep bg-teal-deep text-paper transition-colors">
+                Peta Leaflet
+              </button>
+              <button type="button" onclick="setMapMode('schematic')" data-mode="schematic" class="mode-btn px-3 py-1.5 text-xs border border-nightrule text-paper/80 hover:border-teal-soft transition-colors">
+                Skematik offline
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pembacaan Metrik Langsung -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-nightrule bg-panel divide-y sm:divide-y-0 sm:divide-x divide-nightrule">
+          <div class="p-4 sm:p-5">
+            <div class="text-xs text-paper/65">Tinggi efektif</div>
+            <div id="metric-eff" class="font-mono text-2xl sm:text-3xl font-medium text-paper mt-1 tabular-nums">56,7 cm</div>
+          </div>
+          <div class="p-4 sm:p-5">
+            <div class="text-xs text-paper/65">Estimasi luas genangan</div>
+            <div id="metric-area" class="font-mono text-2xl sm:text-3xl font-medium text-teal-soft mt-1 tabular-nums">1.266,52 ha</div>
+          </div>
+          <div class="p-4 sm:p-5">
+            <div class="text-xs text-paper/65">Titik terdampak</div>
+            <div id="metric-points" class="font-mono text-2xl sm:text-3xl font-medium text-paper mt-1 tabular-nums">0 dari 16</div>
+          </div>
+          <div class="p-4 sm:p-5">
+            <div class="text-xs text-paper/65">Desa prioritas</div>
+            <div id="metric-villages" class="text-xs sm:text-sm text-paper mt-2 leading-snug">Sriwulan, Bedono, Timbulsloko</div>
+          </div>
+        </div>
+
+        <!-- Peta Interaktif Leaflet dan Fallback Skematik Offline -->
+        <div class="border border-nightrule bg-panel">
+          <div id="leaflet-map" class="w-full h-[420px] sm:h-[480px]"></div>
+
+          <div id="schematic-map-wrap" class="hidden w-full h-[420px] sm:h-[480px] bg-abyss relative overflow-hidden">
+            <svg id="schematic-svg" viewBox="0 0 900 480" class="w-full h-full block" role="img" aria-label="Peta skematik wilayah pesisir Kecamatan Sayung">
+              <rect x="0" y="0" width="900" height="480" fill="#0B171D" />
+              <rect x="0" y="0" width="900" height="120" fill="#102935" />
+              <text x="24" y="34" fill="#8EBCC4" font-family="JetBrains Mono, monospace" font-size="12">LAUT JAWA</text>
+
+              <!-- Garis pantai dan tanggul skematik -->
+              <g id="sch-coast">
+                <polyline points="0,122 140,115 290,108 450,112 620,100 770,106 900,98" fill="none" stroke="#8EBCC4" stroke-width="2" />
+                <polyline points="110,130 270,122 440,126 600,116" fill="none" stroke="#C2412D" stroke-width="2.5" />
+              </g>
+
+              <!-- Poligon desa dinamis -->
+              <g id="sch-villages"></g>
+
+              <!-- Jalan Raya Pantura -->
+              <g id="sch-road">
+                <polyline points="0,350 220,356 460,360 700,364 900,370" fill="none" stroke="#F5F2EA" stroke-width="4" />
+                <text x="24" y="340" fill="#F5F2EA" font-family="JetBrains Mono, monospace" font-size="10">Jalan Raya Pantura Sayung</text>
+              </g>
+
+              <!-- Titik infrastruktur skematik -->
+              <g id="sch-points"></g>
+            </svg>
+          </div>
+
+          <!-- Legenda Warna Persegi Solid -->
+          <div class="border-t border-nightrule px-4 py-3 flex flex-wrap items-center justify-between gap-4 text-xs text-paper/80">
+            <div class="flex flex-wrap items-center gap-5">
+              <span class="inline-flex items-center gap-2">
+                <span class="inline-block w-3 h-3 bg-teal-soft"></span>
+                <span>Risiko rendah</span>
+              </span>
+              <span class="inline-flex items-center gap-2">
+                <span class="inline-block w-3 h-3 bg-teal-mid"></span>
+                <span>Risiko sedang</span>
+              </span>
+              <span class="inline-flex items-center gap-2">
+                <span class="inline-block w-3 h-3 bg-teal-deep"></span>
+                <span>Risiko tinggi</span>
+              </span>
+              <span class="inline-flex items-center gap-2">
+                <span class="inline-block w-3 h-3 bg-terra"></span>
+                <span>Risiko sangat tinggi</span>
+              </span>
+            </div>
+            <div id="map-coord-readout" class="font-mono text-[11px] text-paper/60 tabular-nums">
+              6°55' LS 110°30' BT
+            </div>
+          </div>
+        </div>
+
+        <!-- Penampang Melintang & Kurva Sensitivitas -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-panel border border-nightrule p-5">
+            <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+              <h3 class="font-serif text-xl font-normal text-paper">Penampang melintang pesisir</h3>
+              <span id="dike-status" class="font-mono text-xs text-teal-soft">Air di bawah puncak tanggul</span>
+            </div>
+            <svg viewBox="0 0 500 210" class="w-full h-auto block" role="img" aria-label="Penampang melintang pesisir Kecamatan Sayung">
+              <rect x="0" y="0" width="500" height="210" fill="#0B171D" />
+              <!-- Bidang air laut -->
+              <rect id="cs-sea-rect" x="0" y="108" width="128" height="102" fill="#2E7D8B" fill-opacity="0.55" />
+              <!-- Bidang genangan daratan -->
+              <rect id="cs-land-water" x="128" y="142" width="372" height="68" fill="#C2412D" fill-opacity="0.4" />
+              <!-- Garis muka air -->
+              <line id="cs-water-line" x1="0" y1="108" x2="500" y2="108" stroke="#8EBCC4" stroke-width="2" />
+              <!-- Profil daratan dan tanggul -->
+              <path id="cs-ground-path" d="M 0 176 L 90 162 L 112 162 L 118 98 L 132 98 L 140 148 L 280 146 L 340 124 L 390 124 L 420 100 L 500 90 L 500 210 L 0 210 Z" fill="#182E38" stroke="#F5F2EA" stroke-width="1.5" />
+              <text x="16" y="30" fill="#F5F2EA" font-family="JetBrains Mono, monospace" font-size="10">Laut Jawa</text>
+              <text x="102" y="90" fill="#C2412D" font-family="JetBrains Mono, monospace" font-size="10">Tanggul</text>
+              <text x="165" y="176" fill="#F5F2EA" font-family="JetBrains Mono, monospace" font-size="10">Tambak dan permukiman</text>
+              <text x="336" y="160" fill="#F5F2EA" font-family="JetBrains Mono, monospace" font-size="10">Pantura</text>
+              <text x="434" y="80" fill="#F5F2EA" font-family="JetBrains Mono, monospace" font-size="10">Daratan</text>
+            </svg>
+          </div>
+
+          <div class="bg-panel border border-nightrule p-5">
+            <div class="mb-4">
+              <h3 class="font-serif text-xl font-normal text-paper">Kurva sensitivitas luas genangan</h3>
+              <p class="text-xs text-paper/65 mt-1">Tinggi efektif terhadap estimasi luas genangan (ha)</p>
+            </div>
+            <div class="h-52 w-full">
+              <canvas id="sensitivity-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bagian 4: Matriks Keterpaparan Infrastruktur -->
+    <section id="infrastruktur" class="border-b border-rule py-14 sm:py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div class="max-w-3xl">
+            <h2 class="font-serif text-3xl sm:text-4xl font-normal text-ink">
+              Keterpaparan infrastruktur dan permukiman
+            </h2>
+            <p class="mt-3 text-sm text-muted leading-relaxed">
+              Seluruh 16 titik di bawah ini merupakan data ilustratif untuk keperluan simulasi risiko yang tersinkronisasi langsung dengan tinggi efektif saat ini sebesar <span id="infra-eff-label" class="font-mono text-ink tabular-nums">56,7 cm</span>.
+            </p>
+          </div>
+          <button type="button" onclick="downloadCSV()" class="px-4 py-2.5 bg-ink text-paper text-xs font-medium hover:bg-teal-deep transition-colors shrink-0 self-start sm:self-auto">
+            Unduh CSV
+          </button>
+        </div>
+
+        <!-- Bar Filter -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-surface border border-rule p-4">
+          <div>
+            <label for="filter-village" class="block text-xs text-muted mb-1">Desa</label>
+            <select id="filter-village" onchange="renderExposureTable()" class="w-full px-3 py-2 text-sm bg-paper border border-rule text-ink focus:outline-none focus:border-teal-deep">
+              <option value="ALL">Semua desa</option>
+              <option value="Sriwulan">Sriwulan</option>
+              <option value="Bedono">Bedono</option>
+              <option value="Timbulsloko">Timbulsloko</option>
+              <option value="Purwosari">Purwosari</option>
+              <option value="Sidogemah">Sidogemah</option>
+              <option value="Banjarsari">Banjarsari</option>
+              <option value="Loireng">Loireng</option>
+              <option value="Surodadi">Surodadi</option>
+              <option value="Sayung">Sayung</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="filter-category" class="block text-xs text-muted mb-1">Kategori</label>
+            <select id="filter-category" onchange="renderExposureTable()" class="w-full px-3 py-2 text-sm bg-paper border border-rule text-ink focus:outline-none focus:border-teal-deep">
+              <option value="ALL">Semua kategori</option>
+              <option value="Permukiman">Permukiman</option>
+              <option value="Jalan">Jalan</option>
+              <option value="Kesehatan">Kesehatan</option>
+              <option value="Pendidikan">Pendidikan</option>
+              <option value="Ibadah">Ibadah</option>
+              <option value="Fasilitas umum">Fasilitas umum</option>
+              <option value="Tanggul">Tanggul</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="filter-search" class="block text-xs text-muted mb-1">Cari lokasi</label>
+            <input id="filter-search" type="text" placeholder="Ketik nama lokasi atau aset" oninput="renderExposureTable()" class="w-full px-3 py-2 text-sm bg-paper border border-rule text-ink focus:outline-none focus:border-teal-deep" />
+          </div>
+        </div>
+
+        <!-- Tabel Responsif -->
+        <div class="overflow-x-auto border-t border-b border-rule">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead class="bg-surface border-b border-rule text-xs uppercase tracking-wider text-muted">
+              <tr>
+                <th class="py-3 px-4 font-medium">Nama lokasi</th>
+                <th class="py-3 px-4 font-medium">Desa</th>
+                <th class="py-3 px-4 font-medium">Kategori</th>
+                <th class="py-3 px-4 font-medium text-right">Elevasi relatif</th>
+                <th class="py-3 px-4 font-medium text-right">Tinggi genangan</th>
+                <th class="py-3 px-4 font-medium">Status risiko</th>
+                <th class="py-3 px-4 font-medium text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="exposure-tbody" class="divide-y divide-rule bg-paper"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bagian 5: Buku Panduan Kesiapsiagaan Digital (Akhir Halaman) -->
+    <section id="kesiapsiagaan" class="bg-paper pt-14 sm:pt-20 pb-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div class="max-w-3xl">
+            <h2 class="font-serif text-3xl sm:text-4xl font-normal text-ink">
+              Panduan kesiapsiagaan banjir rob
+            </h2>
+            <p class="mt-3 text-sm text-muted leading-relaxed">
+              Langkah praktis tiga fase untuk masyarakat pesisir Kecamatan Sayung sebelum, saat, dan sesudah banjir rob terjadi.
+            </p>
+          </div>
+          <button type="button" onclick="window.print()" class="no-print px-4 py-2.5 border border-ink text-ink text-xs font-medium hover:bg-surface transition-colors shrink-0 self-start sm:self-auto">
+            Cetak panduan
+          </button>
+        </div>
+
+        <!-- Tiga Kolom Fase -->
+        <div class="grid grid-cols-1 md:grid-cols-3 border-t border-b border-rule divide-y md:divide-y-0 md:divide-x divide-rule">
+          <div class="py-8 md:pr-8 space-y-3">
+            <h3 class="font-serif text-2xl font-normal text-ink">Sebelum rob</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              Pantau jadwal pasang air laut dan informasi resmi BMKG atau BPBD secara berkala. Amankan dokumen penting dalam kantong kedap air di tempat tinggi. Tinggikan posisi stop kontak dan perabot elektronik serta kenali rute keluar aman dan lokasi kumpul keluarga.
+            </p>
+          </div>
+
+          <div class="py-8 md:px-8 space-y-3">
+            <h3 class="font-serif text-2xl font-normal text-ink">Saat rob</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              Putus aliran listrik utama apabila air mendekati stop kontak atau masuk ke dalam rumah. Hindari melintas di jalan yang tergenang air asin dengan arus maupun lubang tertutup. Jaga anak serta lansia di ruang lebih tinggi dan ikuti arahan petugas apabila diperlukan evakuasi.
+            </p>
+          </div>
+
+          <div class="py-8 md:pl-8 space-y-3">
+            <h3 class="font-serif text-2xl font-normal text-ink">Sesudah rob</h3>
+            <p class="text-sm text-muted leading-relaxed">
+              Pastikan instalasi listrik benar benar kering sebelum dinyalakan kembali. Bersihkan lantai dan peralatan yang terkena air asin untuk mencegah korosi serta penyakit kulit. Periksa ketersediaan air bersih layak konsumsi dan laporkan kerusakan tanggul atau jalan kepada perangkat desa atau BPBD.
+            </p>
+          </div>
+        </div>
+
+        <!-- Daftar Tas Siaga Interaktif -->
+        <div class="max-w-3xl space-y-5">
+          <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule pb-3">
+            <h3 class="font-serif text-2xl font-normal text-ink">Daftar tas siaga</h3>
+            <div id="checklist-progress" class="font-mono text-xs text-teal-deep tabular-nums">0 dari 10 perlengkapan siap</div>
+          </div>
+
+          <div id="checklist-items" class="divide-y divide-rule border-b border-rule"></div>
+
+          <div class="no-print flex flex-col sm:flex-row gap-3 pt-2">
+            <form onsubmit="addChecklistItem(event)" class="flex-1 flex gap-2">
+              <input id="checklist-input" type="text" placeholder="Tambah perlengkapan lainnya" class="flex-1 px-3 py-2 text-sm bg-paper border border-rule text-ink focus:outline-none focus:border-teal-deep" />
+              <button type="submit" class="px-4 py-2 bg-ink text-paper text-xs font-medium hover:bg-teal-deep transition-colors shrink-0">
+                Tambah
+              </button>
+            </form>
+            <button type="button" onclick="resetChecklist()" class="px-4 py-2 border border-rule text-muted text-xs hover:text-ink hover:border-ink transition-colors shrink-0">
+              Atur ulang daftar
+            </button>
+          </div>
+        </div>
+
+        <!-- Baris Kontak Darurat Nasional Polos -->
+        <div class="bg-surface border border-rule p-6 grid grid-cols-1 sm:grid-cols-3 gap-6">
+          <div>
+            <div class="text-xs text-muted">Nomor darurat terpadu</div>
+            <div class="font-mono text-2xl font-medium text-ink mt-1 tabular-nums">112</div>
+          </div>
+          <div>
+            <div class="text-xs text-muted">Pusdalops BNPB</div>
+            <div class="font-mono text-2xl font-medium text-ink mt-1 tabular-nums">117</div>
+          </div>
+          <div>
+            <div class="text-xs text-muted">Layanan ambulans dan medis</div>
+            <div class="font-mono text-2xl font-medium text-ink mt-1 tabular-nums">119</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // State simulasi utama
+    const state = {
+      tideCm: 56.7,
+      years: 0,
+      rate: 14,
+      mapMode: 'leaflet',
+      layers: {
+        flood: true,
+        points: true,
+        coast: true,
+        villages: true,
+      },
+    };
+
+    // 16 titik infrastruktur ilustratif di Kecamatan Sayung
+    const infraData = [
+      { id: 'S01', name: 'Permukiman Sriwulan RW 01 sampai RW 04', village: 'Sriwulan', category: 'Permukiman', elev: 16, lat: -6.929, lng: 110.478, sx: 175, sy: 225 },
+      { id: 'S02', name: 'Permukiman Sriwulan RW 05 sampai RW 08', village: 'Sriwulan', category: 'Permukiman', elev: 20, lat: -6.937, lng: 110.481, sx: 205, sy: 268 },
+      { id: 'S03', name: 'Tanggul pantai Sriwulan segmen barat', village: 'Sriwulan', category: 'Tanggul', elev: 28, lat: -6.921, lng: 110.473, sx: 138, sy: 132 },
+      { id: 'S04', name: 'Sekolah dasar pesisir Sriwulan', village: 'Sriwulan', category: 'Pendidikan', elev: 42, lat: -6.941, lng: 110.476, sx: 165, sy: 292 },
+      { id: 'S05', name: 'Dermaga dan kawasan tambak Bedono', village: 'Bedono', category: 'Fasilitas umum', elev: 12, lat: -6.912, lng: 110.499, sx: 365, sy: 150 },
+      { id: 'S06', name: 'Permukiman pesisir Bedono', village: 'Bedono', category: 'Permukiman', elev: 18, lat: -6.921, lng: 110.498, sx: 358, sy: 205 },
+      { id: 'S07', name: 'Masjid pesisir Bedono', village: 'Bedono', category: 'Ibadah', elev: 32, lat: -6.928, lng: 110.502, sx: 392, sy: 238 },
+      { id: 'S08', name: 'Permukiman dan tambak Timbulsloko', village: 'Timbulsloko', category: 'Permukiman', elev: 14, lat: -6.906, lng: 110.519, sx: 538, sy: 142 },
+      { id: 'S09', name: 'Tanggul penahan gelombang Timbulsloko', village: 'Timbulsloko', category: 'Tanggul', elev: 26, lat: -6.901, lng: 110.515, sx: 515, sy: 118 },
+      { id: 'S10', name: 'Akses Jalan Raya Pantura Sayung', village: 'Purwosari', category: 'Jalan', elev: 55, lat: -6.953, lng: 110.498, sx: 375, sy: 358 },
+      { id: 'S11', name: 'Fasilitas kesehatan desa Purwosari', village: 'Purwosari', category: 'Kesehatan', elev: 68, lat: -6.958, lng: 110.506, sx: 440, sy: 390 },
+      { id: 'S12', name: 'Balai desa Sidogemah', village: 'Sidogemah', category: 'Fasilitas umum', elev: 76, lat: -6.944, lng: 110.525, sx: 615, sy: 322 },
+      { id: 'S13', name: 'Permukiman Banjarsari', village: 'Banjarsari', category: 'Permukiman', elev: 64, lat: -6.956, lng: 110.532, sx: 695, sy: 375 },
+      { id: 'S14', name: 'Jalan lingkungan Loireng', village: 'Loireng', category: 'Jalan', elev: 48, lat: -6.939, lng: 110.542, sx: 755, sy: 290 },
+      { id: 'S15', name: 'Fasilitas kesehatan desa Surodadi', village: 'Surodadi', category: 'Kesehatan', elev: 36, lat: -6.915, lng: 110.548, sx: 790, sy: 190 },
+      { id: 'S16', name: 'Balai desa Sayung', village: 'Sayung', category: 'Fasilitas umum', elev: 88, lat: -6.961, lng: 110.517, sx: 535, sy: 420 },
+    ];
+
+    // Poligon zona desa fokus (koordinat skematik ilustratif)
+    const villageZones = [
+      { name: 'Sriwulan', elev: 16, coords: [[-6.918, 110.466], [-6.918, 110.487], [-6.946, 110.487], [-6.946, 110.466]], rect: [110, 140, 145, 165] },
+      { name: 'Bedono', elev: 14, coords: [[-6.908, 110.488], [-6.908, 110.508], [-6.936, 110.508], [-6.936, 110.488]], rect: [280, 130, 155, 145] },
+      { name: 'Timbulsloko', elev: 12, coords: [[-6.898, 110.509], [-6.898, 110.529], [-6.926, 110.529], [-6.926, 110.509]], rect: [460, 120, 150, 135] },
+      { name: 'Surodadi', elev: 32, coords: [[-6.904, 110.533], [-6.904, 110.558], [-6.928, 110.558], [-6.928, 110.533]], rect: [650, 128, 195, 115] },
+      { name: 'Purwosari', elev: 52, coords: [[-6.947, 110.487], [-6.947, 110.514], [-6.966, 110.514], [-6.966, 110.487]], rect: [280, 315, 195, 95] },
+      { name: 'Sidogemah', elev: 66, coords: [[-6.930, 110.514], [-6.930, 110.535], [-6.950, 110.535], [-6.950, 110.514]], rect: [510, 280, 155, 90] },
+      { name: 'Banjarsari', elev: 60, coords: [[-6.950, 110.522], [-6.950, 110.545], [-6.968, 110.545], [-6.968, 110.522]], rect: [610, 340, 165, 90] },
+      { name: 'Loireng', elev: 44, coords: [[-6.930, 110.535], [-6.930, 110.556], [-6.948, 110.556], [-6.948, 110.535]], rect: [690, 250, 155, 80] },
+      { name: 'Sayung', elev: 80, coords: [[-6.955, 110.508], [-6.955, 110.528], [-6.972, 110.528], [-6.972, 110.508]], rect: [450, 385, 145, 75] },
+    ];
+
+    function fmtNum(val, decimals = 1) {
+      return Number(val).toLocaleString('id-ID', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      });
+    }
+
+    function getEffectiveDepth() {
+      return Number((state.tideCm + state.years * state.rate).toFixed(1));
+    }
+
+    // Kalibrasi kurva monoton: tepat 1.266,52 ha saat 56,7 cm
+    // 0 cm = 0 ha, 30 cm sekitar 620 ha, 56,7 cm = 1.266,52 ha, 90 cm sekitar 2.080 ha, 120 cm sekitar 2.790 ha
+    function estimateAreaHa(eff) {
+      if (eff <= 0) return 0;
+      const pts = [
+        [0, 0],
+        [30, 620],
+        [56.7, 1266.52],
+        [90, 2080],
+        [120, 2790],
+        [150, 3320],
+        [200, 3880],
+        [260, 4280],
+        [360, 4650],
+      ];
+      if (eff >= pts[pts.length - 1][0]) return pts[pts.length - 1][1];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [x0, y0] = pts[i];
+        const [x1, y1] = pts[i + 1];
+        if (eff >= x0 && eff <= x1) {
+          const t = (eff - x0) / (x1 - x0);
+          return Number((y0 + t * (y1 - y0)).toFixed(2));
+        }
+      }
+      return 0;
+    }
+
+    function getRiskColor(localDepth) {
+      if (localDepth <= 0) return 'transparent';
+      if (localDepth < 20) return '#8EBCC4';
+      if (localDepth < 45) return '#2E7D8B';
+      if (localDepth < 75) return '#125C68';
+      return '#C2412D';
+    }
+
+    function getRiskStatus(localDepth) {
+      if (localDepth <= 0) return { label: 'Aman', cls: 'bg-surface text-teal-deep' };
+      if (localDepth < 20) return { label: 'Siaga', cls: 'bg-amber-100 text-amber-900' };
+      if (localDepth < 45) return { label: 'Tergenang sedang', cls: 'bg-orange-100 text-orange-900' };
+      return { label: 'Tergenang tinggi', cls: 'bg-red-100 text-terra font-medium' };
+    }
+
+    // Mobile menu
+    function toggleMobileMenu() {
+      const m = document.getElementById('mobile-menu');
+      const b = document.getElementById('mobile-menu-btn');
+      const hidden = m.classList.toggle('hidden');
+      b.textContent = hidden ? 'Menu' : 'Tutup';
+    }
+
+    function closeMobileMenu() {
+      document.getElementById('mobile-menu').classList.add('hidden');
+      document.getElementById('mobile-menu-btn').textContent = 'Menu';
+    }
+
+    // Tab bukti riset
+    function selectEvidenceTab(key) {
+      document.querySelectorAll('.ev-tab').forEach((btn) => {
+        const active = btn.dataset.ev === key;
+        btn.classList.toggle('border-ink', active);
+        btn.classList.toggle('text-ink', active);
+        btn.classList.toggle('border-transparent', !active);
+        btn.classList.toggle('text-muted', !active);
+      });
+      document.querySelectorAll('.ev-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== 'ev-panel-' + key);
+      });
+    }
+
+    // Chart.js Bukti Riset
+    function initEvidenceChart() {
+      const ctx = document.getElementById('evidence-chart').getContext('2d');
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['23 Mei 2022 Sriwulan', '31 Mei 2023 Tiga desa'],
+          datasets: [
+            {
+              label: 'Kepala keluarga (KK)',
+              data: [2700, 2812],
+              backgroundColor: '#125C68',
+              maxBarThickness: 54,
+            },
+            {
+              label: 'Jiwa terdampak',
+              data: [10000, 11284],
+              backgroundColor: '#C2412D',
+              maxBarThickness: 54,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+              align: 'start',
+              labels: {
+                boxWidth: 12,
+                boxHeight: 12,
+                font: { family: 'Instrument Sans', size: 12 },
+                color: '#0F1F26',
+              },
+            },
+            tooltip: {
+              displayColors: false,
+              backgroundColor: '#0E1D24',
+              titleFont: { family: 'Instrument Sans', size: 12 },
+              bodyFont: { family: 'JetBrains Mono', size: 12 },
+              cornerRadius: 0,
+              callbacks: {
+                label: (c) => c.dataset.label + ' ' + c.parsed.y.toLocaleString('id-ID'),
+              },
+            },
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: '#D3CCB9', lineWidth: 0.7 },
+              ticks: { font: { family: 'JetBrains Mono', size: 11 }, color: '#4A5A60' },
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { family: 'Instrument Sans', size: 12 }, color: '#0F1F26' },
+            },
+          },
+        },
+      });
+    }
+
+    // Leaflet & Skematik
+    let map = null;
+    let mapLayers = {};
+    let floodPolys = [];
+    let leafletMarkers = {};
+    let sensitivityChart = null;
+
+    function initMap() {
+      if (typeof L === 'undefined') {
+        setMapMode('schematic');
+        return;
+      }
+
+      map = L.map('leaflet-map', {
+        center: [-6.925, 110.505],
+        zoom: 12,
+        zoomControl: true,
+      });
+
+      const tiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: 'OpenStreetMap CARTO',
+        maxZoom: 18,
+      });
+
+      let tileErrorCount = 0;
+      tiles.on('tileerror', () => {
+        tileErrorCount++;
+        if (tileErrorCount >= 3 && state.mapMode === 'leaflet') {
+          setMapMode('schematic');
+        }
+      });
+      tiles.addTo(map);
+
+      mapLayers = {
+        flood: L.layerGroup().addTo(map),
+        points: L.layerGroup().addTo(map),
+        coast: L.layerGroup().addTo(map),
+        villages: L.layerGroup().addTo(map),
+      };
+
+      // Jalur pesisir dan tanggul
+      L.polyline([[-6.906, 110.460], [-6.900, 110.488], [-6.896, 110.520], [-6.901, 110.560]], {
+        color: '#8EBCC4',
+        weight: 2,
+      }).addTo(mapLayers.coast);
+
+      L.polyline([[-6.921, 110.468], [-6.915, 110.495], [-6.903, 110.525]], {
+        color: '#C2412D',
+        weight: 2.5,
+      }).addTo(mapLayers.coast);
+
+      // Jalan Raya Pantura Sayung
+      L.polyline([[-6.951, 110.460], [-6.954, 110.502], [-6.958, 110.558]], {
+        color: '#F5F2EA',
+        weight: 3,
+      }).bindPopup('Jalan Raya Pantura Sayung').addTo(mapLayers.coast);
+
+      // Zona desa dan poligon genangan
+      floodPolys = villageZones.map((z) => {
+        const border = L.polygon(z.coords, {
+          color: '#8EBCC4',
+          weight: 1,
+          fillOpacity: 0,
+        }).addTo(mapLayers.villages);
+
+        L.marker(L.polygon(z.coords).getBounds().getCenter(), {
+          interactive: false,
+          icon: L.divIcon({
+            className: '',
+            html: '<div class="village-label">' + z.name + '</div>',
+            iconSize: [74, 18],
+            iconAnchor: [37, 9],
+          }),
+        }).addTo(mapLayers.villages);
+
+        const poly = L.polygon(z.coords, {
+          color: '#125C68',
+          weight: 1,
+          fillColor: '#125C68',
+          fillOpacity: 0.4,
+        }).addTo(mapLayers.flood);
+
+        return { zone: z, poly, border };
+      });
+
+      // Penanda titik infrastruktur datar bersih
+      infraData.forEach((item) => {
+        const m = L.circleMarker([item.lat, item.lng], {
+          radius: 5,
+          color: '#F5F2EA',
+          weight: 1.5,
+          fillColor: '#125C68',
+          fillOpacity: 1,
+        }).addTo(mapLayers.points);
+        leafletMarkers[item.id] = m;
+      });
+
+      map.on('mousemove', (e) => {
+        const lat = Math.abs(e.latlng.lat).toFixed(3);
+        const lng = Math.abs(e.latlng.lng).toFixed(3);
+        document.getElementById('map-coord-readout').textContent = lat + ' LS ' + lng + ' BT';
+      });
+    }
+
+    function setMapMode(mode) {
+      state.mapMode = mode;
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        const active = btn.dataset.mode === mode;
+        btn.className = active
+          ? 'mode-btn px-3 py-1.5 text-xs border border-teal-deep bg-teal-deep text-paper transition-colors'
+          : 'mode-btn px-3 py-1.5 text-xs border border-nightrule text-paper/80 hover:border-teal-soft transition-colors';
+      });
+
+      const leaf = document.getElementById('leaflet-map');
+      const sch = document.getElementById('schematic-map-wrap');
+      if (mode === 'schematic') {
+        leaf.classList.add('hidden');
+        sch.classList.remove('hidden');
+      } else {
+        sch.classList.add('hidden');
+        leaf.classList.remove('hidden');
+        if (map) setTimeout(() => map.invalidateSize(), 100);
+      }
+    }
+
+    function toggleMapLayer(key, visible) {
+      state.layers[key] = visible;
+      if (map && mapLayers[key]) {
+        if (visible) mapLayers[key].addTo(map);
+        else map.removeLayer(mapLayers[key]);
+      }
+      renderSchematicMap(getEffectiveDepth());
+    }
+
+    function renderSchematicMap(eff) {
+      const vg = document.getElementById('sch-villages');
+      const pg = document.getElementById('sch-points');
+      const cg = document.getElementById('sch-coast');
+      const rg = document.getElementById('sch-road');
+
+      cg.style.display = state.layers.coast ? 'block' : 'none';
+      rg.style.display = state.layers.coast ? 'block' : 'none';
+
+      vg.innerHTML = villageZones.map((z) => {
+        const [x, y, w, h] = z.rect;
+        const depth = Math.max(0, eff - z.elev);
+        const fill = state.layers.flood && depth > 0 ? getRiskColor(depth) : 'transparent';
+        const stroke = state.layers.villages ? '#8EBCC4' : 'transparent';
+        const label = state.layers.villages
+          ? '<text x="' + (x + 8) + '" y="' + (y + 18) + '" fill="#F5F2EA" font-family="JetBrains Mono, monospace" font-size="11">' + z.name + '</text>'
+          : '';
+        return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + fill + '" fill-opacity="0.58" stroke="' + stroke + '" stroke-width="1" />' + label;
+      }).join('');
+
+      pg.innerHTML = state.layers.points
+        ? infraData.map((item) => {
+            const depth = Math.max(0, eff - item.elev);
+            const col = depth > 0 ? (depth >= 45 ? '#C2412D' : '#8EBCC4') : '#F5F2EA';
+            return '<rect x="' + (item.sx - 4) + '" y="' + (item.sy - 4) + '" width="8" height="8" fill="' + col + '" stroke="#0E1D24" stroke-width="1"><title>' + item.name + ' genangan ' + fmtNum(depth) + ' cm</title></rect>';
+          }).join('')
+        : '';
+    }
+
+    // Simulator kontrol
+    function applyPreset(val) {
+      state.tideCm = val;
+      document.getElementById('slider-tide').value = val;
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        const active = Number(btn.dataset.preset) === val;
+        btn.className = active
+          ? 'preset-btn px-3.5 py-2 text-xs font-medium border border-teal-deep bg-teal-deep text-paper transition-colors'
+          : 'preset-btn px-3.5 py-2 text-xs font-medium border border-nightrule text-paper/85 hover:border-teal-soft transition-colors';
+      });
+      updateAll();
+    }
+
+    function setSubsidenceRate(rate) {
+      state.rate = rate;
+      document.querySelectorAll('.rate-btn').forEach((btn) => {
+        const active = Number(btn.dataset.rate) === rate;
+        btn.className = active
+          ? 'rate-btn py-2 text-xs font-mono border border-teal-deep bg-teal-deep text-paper transition-colors'
+          : 'rate-btn py-2 text-xs font-mono border border-nightrule text-paper/80 hover:border-teal-soft transition-colors';
+      });
+      updateAll();
+    }
+
+    function handleSimInput() {
+      state.tideCm = parseFloat(document.getElementById('slider-tide').value);
+      state.years = parseInt(document.getElementById('slider-years').value, 10);
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        const active = Number(btn.dataset.preset) === state.tideCm;
+        btn.className = active
+          ? 'preset-btn px-3.5 py-2 text-xs font-medium border border-teal-deep bg-teal-deep text-paper transition-colors'
+          : 'preset-btn px-3.5 py-2 text-xs font-medium border border-nightrule text-paper/85 hover:border-teal-soft transition-colors';
+      });
+      updateAll();
+    }
+
+    function initSensitivityChart() {
+      const ctx = document.getElementById('sensitivity-chart').getContext('2d');
+      const xs = [];
+      for (let d = 0; d <= 360; d += 15) xs.push(d);
+      const pts = xs.map((d) => ({ x: d, y: estimateAreaHa(d) }));
+
+      sensitivityChart = new Chart(ctx, {
+        type: 'scatter',
+        data: {
+          datasets: [
+            {
+              label: 'Estimasi luas genangan',
+              data: pts,
+              showLine: true,
+              borderColor: '#8EBCC4',
+              backgroundColor: 'rgba(142, 188, 196, 0.14)',
+              borderWidth: 2,
+              fill: true,
+              pointRadius: 0,
+              tension: 0.25,
+            },
+            {
+              label: 'Skenario aktif',
+              data: [{ x: 56.7, y: 1266.52 }],
+              pointRadius: 6,
+              backgroundColor: '#C2412D',
+              borderColor: '#F5F2EA',
+              borderWidth: 1.5,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: {
+                boxWidth: 10,
+                boxHeight: 10,
+                color: '#F5F2EA',
+                font: { family: 'Instrument Sans', size: 11 },
+              },
+            },
+            tooltip: {
+              displayColors: false,
+              backgroundColor: '#F5F2EA',
+              titleColor: '#0F1F26',
+              bodyColor: '#0F1F26',
+              cornerRadius: 0,
+              callbacks: {
+                label: (c) => fmtNum(c.parsed.x) + ' cm menghasilkan ' + fmtNum(c.parsed.y, 2) + ' ha',
+              },
+            },
+          },
+          scales: {
+            x: {
+              type: 'linear',
+              min: 0,
+              max: 360,
+              title: { display: true, text: 'Tinggi efektif (cm)', color: '#9BB0B8', font: { family: 'JetBrains Mono', size: 10 } },
+              grid: { color: '#243C47' },
+              ticks: { color: '#9BB0B8', font: { family: 'JetBrains Mono', size: 10 } },
+            },
+            y: {
+              beginAtZero: true,
+              title: { display: true, text: 'Luas (ha)', color: '#9BB0B8', font: { family: 'JetBrains Mono', size: 10 } },
+              grid: { color: '#243C47' },
+              ticks: { color: '#9BB0B8', font: { family: 'JetBrains Mono', size: 10 } },
+            },
+          },
+        },
+      });
+    }
+
+    function updateCrossSection(eff) {
+      const seaRect = document.getElementById('cs-sea-rect');
+      const landWater = document.getElementById('cs-land-water');
+      const line = document.getElementById('cs-water-line');
+      const ground = document.getElementById('cs-ground-path');
+      const status = document.getElementById('dike-status');
+
+      const drop = Math.min(18, (state.years * state.rate) / 12);
+      const yDike = 98 + drop * 0.4;
+      const yLand = 148 + drop;
+      const yPantura = 124 + drop * 0.35;
+
+      ground.setAttribute(
+        'd',
+        'M 0 176 L 90 162 L 112 162 L 118 ' + yDike + ' L 132 ' + yDike + ' L 140 ' + yLand + ' L 280 ' + (yLand - 2) + ' L 340 ' + yPantura + ' L 390 ' + yPantura + ' L 420 100 L 500 90 L 500 210 L 0 210 Z'
+      );
+
+      const waterY = Math.max(40, Math.min(156, 152 - (eff / 220) * 105));
+      line.setAttribute('y1', waterY);
+      line.setAttribute('y2', waterY);
+      seaRect.setAttribute('y', waterY);
+      seaRect.setAttribute('height', Math.max(0, 210 - waterY));
+
+      if (waterY < yDike) {
+        status.textContent = 'Air melimpasi tanggul';
+        status.className = 'font-mono text-xs text-terra';
+        landWater.setAttribute('y', waterY);
+        landWater.setAttribute('height', Math.max(0, 210 - waterY));
+        landWater.setAttribute('fill', '#C2412D');
+      } else {
+        status.textContent = 'Air di bawah puncak tanggul';
+        status.className = 'font-mono text-xs text-teal-soft';
+        const innerY = Math.min(yLand, waterY + 14);
+        landWater.setAttribute('y', innerY);
+        landWater.setAttribute('height', Math.max(0, 210 - innerY));
+        landWater.setAttribute('fill', '#2E7D8B');
+      }
+    }
+
+    function updateAll() {
+      const eff = getEffectiveDepth();
+      const area = estimateAreaHa(eff);
+
+      document.getElementById('val-tide').textContent = fmtNum(state.tideCm) + ' cm';
+      document.getElementById('val-years').textContent = state.years + ' tahun';
+      document.getElementById('metric-eff').textContent = fmtNum(eff) + ' cm';
+      document.getElementById('metric-area').textContent = fmtNum(area, 2) + ' ha';
+      document.getElementById('infra-eff-label').textContent = fmtNum(eff) + ' cm';
+
+      // Titik terdampak & popup marker Leaflet
+      let affected = 0;
+      infraData.forEach((item) => {
+        const depth = Math.max(0, Number((eff - item.elev).toFixed(1)));
+        const st = getRiskStatus(depth);
+        if (depth > 0) affected++;
+
+        if (leafletMarkers[item.id]) {
+          leafletMarkers[item.id].setStyle({
+            fillColor: depth > 0 ? (depth >= 45 ? '#C2412D' : '#8EBCC4') : '#125C68',
+          });
+          leafletMarkers[item.id].bindPopup(
+            '<div style="font-size:12px;line-height:1.5;min-width:190px;">' +
+              '<strong>' + item.name + '</strong><br/>' +
+              'Desa ' + item.village + '<br/>' +
+              'Elevasi relatif ' + item.elev + ' cm<br/>' +
+              'Tinggi genangan ' + fmtNum(depth) + ' cm<br/>' +
+              'Status ' + st.label +
+            '</div>'
+          );
+        }
+      });
+
+      document.getElementById('metric-points').textContent = affected + ' dari ' + infraData.length;
+
+      // Desa prioritas yang tergenang pada skenario aktif
+      const priority = villageZones.filter((z) => eff - z.elev >= 20).map((z) => z.name);
+      document.getElementById('metric-villages').textContent =
+        priority.length > 0 ? priority.join(', ') : 'Tidak ada';
+
+      // Poligon Leaflet
+      floodPolys.forEach(({ zone, poly }) => {
+        const depth = Math.max(0, Number((eff - zone.elev).toFixed(1)));
+        const col = getRiskColor(depth);
+        poly.setStyle({
+          color: depth > 0 ? col : 'transparent',
+          fillColor: col,
+          fillOpacity: depth > 0 ? 0.52 : 0,
+        });
+        poly.bindPopup(
+          '<div style="font-size:12px;line-height:1.5;">' +
+            '<strong>Desa ' + zone.name + '</strong><br/>' +
+            'Estimasi tinggi genangan ' + fmtNum(depth) + ' cm' +
+          '</div>'
+        );
+      });
+
+      renderSchematicMap(eff);
+      updateCrossSection(eff);
+
+      if (sensitivityChart) {
+        sensitivityChart.data.datasets[1].data = [{ x: Math.min(360, eff), y: area }];
+        sensitivityChart.update('none');
+      }
+
+      renderExposureTable();
+    }
+
+    // Tabel Keterpaparan Infrastruktur
+    function getFilteredRows() {
+      const eff = getEffectiveDepth();
+      const v = document.getElementById('filter-village').value;
+      const c = document.getElementById('filter-category').value;
+      const q = document.getElementById('filter-search').value.trim().toLowerCase();
+
+      return infraData.map((item) => {
+        const depth = Math.max(0, Number((eff - item.elev).toFixed(1)));
+        const st = getRiskStatus(depth);
+        return { ...item, depth, status: st.label, statusCls: st.cls };
+      }).filter((r) => {
+        if (v !== 'ALL' && r.village !== v) return false;
+        if (c !== 'ALL' && r.category !== c) return false;
+        if (q && !(r.name.toLowerCase().includes(q) || r.village.toLowerCase().includes(q) || r.category.toLowerCase().includes(q))) return false;
+        return true;
+      });
+    }
+
+    function renderExposureTable() {
+      const rows = getFilteredRows();
+      const tbody = document.getElementById('exposure-tbody');
+
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="py-8 px-4 text-center text-muted text-sm">Tidak ada lokasi yang sesuai filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map((r) => {
+        const depthText = r.depth > 0 ? fmtNum(r.depth) + ' cm' : 'Nihil';
+        return (
+          '<tr class="hover:bg-surface/60 transition-colors">' +
+            '<td class="py-3 px-4 font-medium text-ink">' + r.name + '</td>' +
+            '<td class="py-3 px-4 text-muted">' + r.village + '</td>' +
+            '<td class="py-3 px-4 text-muted">' + r.category + '</td>' +
+            '<td class="py-3 px-4 text-right font-mono text-muted tabular-nums">' + r.elev + ' cm</td>' +
+            '<td class="py-3 px-4 text-right font-mono text-ink tabular-nums">' + depthText + '</td>' +
+            '<td class="py-3 px-4"><span class="inline-block px-2 py-0.5 text-xs ' + r.statusCls + '">' + r.status + '</span></td>' +
+            '<td class="py-3 px-4 text-right">' +
+              '<button type="button" onclick="focusOnMap(\'' + r.id + '\', ' + r.lat + ', ' + r.lng + ')" class="text-xs font-medium text-teal-deep underline underline-offset-4 hover:text-ink whitespace-nowrap">Lihat di peta</button>' +
+            '</td>' +
+          '</tr>'
+        );
+      }).join('');
+    }
+
+    function focusOnMap(id, lat, lng) {
+      document.getElementById('simulator').scrollIntoView({ behavior: 'smooth' });
+      if (state.mapMode === 'leaflet' && map) {
+        setTimeout(() => {
+          map.invalidateSize();
+          map.flyTo([lat, lng], 14, { duration: 0.7 });
+          setTimeout(() => {
+            if (leafletMarkers[id]) leafletMarkers[id].openPopup();
+          }, 750);
+        }, 350);
+      }
+    }
+
+    function downloadCSV() {
+      const eff = getEffectiveDepth();
+      const rows = getFilteredRows();
+      const header = ['Nama lokasi', 'Desa', 'Kategori', 'Elevasi relatif (cm)', 'Tinggi efektif simulasi (cm)', 'Tinggi genangan (cm)', 'Status risiko'];
+      const csvLines = [
+        header.join(','),
+        ...rows.map((r) =>
+          [r.name, r.village, r.category, r.elev, eff, r.depth, r.status]
+            .map((v) => '"' + String(v).replace(/"/g, '""') + '"')
+            .join(',')
+        ),
+      ];
+      const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'TIDALREADY_keterpaparan_Sayung_' + String(eff).replace('.', '_') + 'cm.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Daftar Tas Siaga (localStorage)
+    const STORAGE_KEY = 'tidalready_tas_siaga_plain_v1';
+    const DEFAULT_ITEMS = [
+      { id: 'i1', label: 'KTP, KK, dan dokumen penting dalam kantong kedap air', done: false },
+      { id: 'i2', label: 'Air minum bersih kemasan untuk kebutuhan darurat', done: false },
+      { id: 'i3', label: 'Makanan tahan lama siap santap', done: false },
+      { id: 'i4', label: 'Obat obatan pribadi dan kotak P3K dasar', done: false },
+      { id: 'i5', label: 'Senter dan baterai cadangan', done: false },
+      { id: 'i6', label: 'Powerbank terisi penuh dan kabel pengisi daya', done: false },
+      { id: 'i7', label: 'Pakaian ganti kering', done: false },
+      { id: 'i8', label: 'Jas hujan atau alas kaki tahan air', done: false },
+      { id: 'i9', label: 'Daftar nomor darurat tertulis', done: false },
+      { id: 'i10', label: 'Peluit darurat', done: false },
+    ];
+
+    function loadChecklist() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return DEFAULT_ITEMS.map((x) => ({ ...x }));
+    }
+
+    function saveChecklist(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function renderChecklist() {
+      const list = loadChecklist();
+      const wrap = document.getElementById('checklist-items');
+      wrap.innerHTML = list.map((it) => (
+        '<label class="flex items-start gap-3 py-3 cursor-pointer">' +
+          '<input type="checkbox" ' + (it.done ? 'checked' : '') + ' onchange="toggleChecklist(\'' + it.id + '\', this.checked)" class="mt-1 accent-teal-deep shrink-0" />' +
+          '<span class="text-sm leading-snug ' + (it.done ? 'line-through text-muted' : 'text-ink') + '">' + it.label + '</span>' +
+        '</label>'
+      )).join('');
+
+      const ready = list.filter((i) => i.done).length;
+      document.getElementById('checklist-progress').textContent = ready + ' dari ' + list.length + ' perlengkapan siap';
+    }
+
+    function toggleChecklist(id, checked) {
+      const list = loadChecklist();
+      const target = list.find((i) => i.id === id);
+      if (target) target.done = checked;
+      saveChecklist(list);
+      renderChecklist();
+    }
+
+    function addChecklistItem(e) {
+      e.preventDefault();
+      const input = document.getElementById('checklist-input');
+      const text = input.value.trim();
+      if (!text) return;
+      const list = loadChecklist();
+      list.push({ id: 'c' + Date.now(), label: text, done: false });
+      saveChecklist(list);
+      input.value = '';
+      renderChecklist();
+    }
+
+    function resetChecklist() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+      renderChecklist();
+    }
+
+    // Inisialisasi aplikasi
+    window.addEventListener('DOMContentLoaded', () => {
+      initEvidenceChart();
+      initMap();
+      initSensitivityChart();
+      renderChecklist();
+      updateAll();
+    });
+  </script>
+</body>
+</html>
